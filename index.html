@@ -3,391 +3,1166 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>人格罗盘 · 三选定灵魂</title>
+<title>库存追踪系统</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg: #FAF6F0;
-    --ink: #2B2438;
-    --ink-soft: #5B5270;
-    --violet: #4A3F6B;
-    --violet-deep: #322A4C;
-    --coral: #E8927C;
-    --gold: #D4A24C;
-    --card: #FFFFFF;
-    --line: #E8E1D6;
-    --shadow: 0 10px 30px rgba(74,63,107,0.10);
+    --bg: #F7F6F1;
+    --panel: #FFFFFF;
+    --ink: #1C231F;
+    --ink-soft: #5B675F;
+    --line: #E3E1D8;
+    --green-900: #16332A;
+    --green-700: #1F4D3D;
+    --green-500: #2F6B54;
+    --green-100: #E4EFE8;
+    --amber: #C9962C;
+    --amber-100: #FBF1DC;
+    --red: #B3402E;
+    --red-100: #FBE7E2;
+    --radius: 10px;
+    --shadow: 0 1px 2px rgba(22,51,42,0.06), 0 4px 16px rgba(22,51,42,0.05);
   }
-  *{box-sizing:border-box; margin:0; padding:0;}
-  body{
-    background:
-      radial-gradient(circle at 15% 8%, rgba(232,146,124,0.16), transparent 40%),
-      radial-gradient(circle at 85% 92%, rgba(74,63,107,0.10), transparent 45%),
-      var(--bg);
-    color:var(--ink);
-    font-family: "PingFang SC","Microsoft YaHei","Noto Sans SC",-apple-system,BlinkMacSystemFont,sans-serif;
-    min-height:100vh;
-    padding: 40px 20px 80px;
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',sans-serif;font-size:14px;}
+  h1,h2,h3{font-family:'Archivo',sans-serif;margin:0;letter-spacing:-0.01em;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+  button{font-family:'Inter',sans-serif;cursor:pointer;}
+  .app{display:flex;min-height:100vh;}
+
+  /* ---- Sidebar ---- */
+  .sidebar{width:220px;flex-shrink:0;background:var(--green-900);color:#EDF3EF;display:flex;flex-direction:column;padding:22px 14px;}
+  .brand{padding:0 10px 22px 10px;border-bottom:1px solid rgba(237,243,239,0.14);margin-bottom:18px;}
+  .brand .tag{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.14em;color:#9FC3AE;background:rgba(159,195,174,0.12);padding:2px 7px;border-radius:4px;margin-bottom:8px;}
+  .brand h1{font-size:18px;color:#fff;line-height:1.25;}
+  .nav-btn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;color:#C9D8CE;padding:10px 12px;border-radius:8px;font-size:13.5px;font-weight:500;margin-bottom:2px;transition:background .15s,color .15s;}
+  .nav-btn svg{width:16px;height:16px;flex-shrink:0;opacity:0.85;}
+  .nav-btn:hover{background:rgba(255,255,255,0.06);color:#fff;}
+  .nav-btn.active{background:var(--green-500);color:#fff;}
+  .sidebar-foot{margin-top:auto;padding:12px 10px 0 10px;border-top:1px solid rgba(237,243,239,0.14);font-size:11px;color:#8AA695;line-height:1.5;}
+
+  /* ---- Main ---- */
+  main{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:22px 32px;border-bottom:1px solid var(--line);background:var(--panel);}
+  .topbar h2{font-size:22px;color:var(--green-900);}
+  .topbar .sub{color:var(--ink-soft);font-size:12.5px;margin-top:3px;}
+  .topbar .actions{display:flex;gap:10px;}
+  .btn{border-radius:8px;padding:9px 16px;font-size:13px;font-weight:600;border:1px solid transparent;display:inline-flex;align-items:center;gap:6px;transition:transform .1s, box-shadow .1s;}
+  .btn:active{transform:scale(0.97);}
+  .btn-primary{background:var(--green-700);color:#fff;}
+  .btn-primary:hover{background:var(--green-900);}
+  .btn-out{background:#fff;color:var(--red);border-color:#E9C6BC;}
+  .btn-out:hover{background:var(--red-100);}
+  .btn-ghost{background:#fff;color:var(--ink);border-color:var(--line);}
+  .btn-ghost:hover{background:#F1F0E9;}
+  .btn-sm{padding:6px 11px;font-size:12px;border-radius:7px;}
+
+  .view{padding:28px 32px;flex:1;overflow-y:auto;}
+  .hidden{display:none !important;}
+
+  /* ---- Cards / Dashboard ---- */
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+  .stat-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px;box-shadow:var(--shadow);}
+  .stat-card .label{font-size:11.5px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.06em;font-weight:600;}
+  .stat-card .value{font-family:'Archivo',sans-serif;font-size:30px;font-weight:700;color:var(--green-900);margin-top:6px;}
+  .stat-card.warn .value{color:var(--amber);}
+  .stat-card.danger .value{color:var(--red);}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:20px;overflow:hidden;}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);}
+  .panel-head h3{font-size:15px;color:var(--green-900);}
+
+  table{width:100%;border-collapse:collapse;}
+  th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-soft);padding:10px 20px;border-bottom:1px solid var(--line);font-weight:600;background:#FBFAF6;}
+  td{padding:12px 20px;border-bottom:1px solid #EFEEE7;font-size:13.5px;vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:#FAFAF5;}
+
+  .pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:11.5px;font-weight:600;}
+  .pill-ok{background:var(--green-100);color:var(--green-700);}
+  .pill-warn{background:var(--amber-100);color:#8A6812;}
+  .pill-danger{background:var(--red-100);color:var(--red);}
+  .pill-in{background:var(--green-100);color:var(--green-700);}
+  .pill-out{background:var(--red-100);color:var(--red);}
+
+  .stockbar{width:70px;height:6px;background:#EDECE3;border-radius:4px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:8px;}
+  .stockbar-fill{height:100%;border-radius:4px;}
+
+  .empty-state{padding:60px 20px;text-align:center;color:var(--ink-soft);}
+  .empty-state svg{width:34px;height:34px;color:#B9C4BC;margin-bottom:10px;}
+  .empty-state .title{font-family:'Archivo',sans-serif;font-weight:700;color:var(--green-900);font-size:15px;margin-bottom:4px;}
+
+  .row-actions{display:flex;gap:6px;}
+  .icon-btn{background:none;border:1px solid var(--line);border-radius:7px;padding:5px 8px;color:var(--ink-soft);}
+  .icon-btn:hover{background:#F1F0E9;color:var(--ink);}
+
+  .search-bar{display:flex;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line);}
+  .search-bar input, .search-bar select{border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:13px;font-family:'Inter',sans-serif;background:#fff;}
+  .search-bar input{flex:1;}
+
+  /* ---- Modal ---- */
+  .modal-overlay{position:fixed;inset:0;background:rgba(22,35,29,0.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px;}
+  .modal{background:#fff;border-radius:14px;width:100%;max-width:440px;box-shadow:0 20px 60px rgba(0,0,0,0.25);max-height:90vh;overflow-y:auto;}
+  .modal-head{padding:20px 24px 4px 24px;display:flex;align-items:center;justify-content:space-between;}
+  .modal-head h3{font-size:17px;color:var(--green-900);}
+  .modal-head .close{background:none;border:none;font-size:20px;color:var(--ink-soft);line-height:1;padding:4px;}
+  .modal-body{padding:16px 24px 24px 24px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:12px;font-weight:600;color:var(--ink-soft);margin-bottom:5px;}
+  .field input, .field select, .field textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:13.5px;font-family:'Inter',sans-serif;background:#fff;}
+  .field textarea{resize:vertical;min-height:56px;}
+  .field-row{display:flex;gap:10px;}
+  .field-row .field{flex:1;}
+  .modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:6px;}
+  .stock-preview{background:#FBFAF6;border:1px dashed var(--line);border-radius:8px;padding:10px 12px;font-size:12.5px;color:var(--ink-soft);margin-bottom:14px;}
+  .stock-preview b{color:var(--green-900);}
+  .hint{font-size:11.5px;color:var(--ink-soft);margin-top:4px;}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--green-900);color:#fff;padding:11px 20px;border-radius:9px;font-size:13px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,0.2);z-index:100;opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px);}
+
+  /* ---- BOM / Production ---- */
+  .bom-tag{display:inline-flex;align-items:center;gap:4px;background:#F1F0E9;border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:12px;margin:2px 4px 2px 0;}
+  .bom-rows{display:flex;flex-direction:column;gap:8px;margin-bottom:8px;}
+  .bom-row{display:flex;gap:8px;align-items:center;}
+  .bom-row select{flex:2;}
+  .bom-row input{flex:1;}
+  .bom-row .bom-remove{flex:0 0 auto;background:none;border:1px solid var(--line);border-radius:7px;width:32px;height:32px;color:var(--ink-soft);font-size:15px;}
+  .bom-row .bom-remove:hover{background:var(--red-100);color:var(--red);}
+  .req-table{width:100%;border-collapse:collapse;margin-bottom:14px;}
+  .req-table th{background:#FBFAF6;font-size:10.5px;padding:7px 10px;text-transform:uppercase;color:var(--ink-soft);border-bottom:1px solid var(--line);}
+  .req-table td{padding:8px 10px;font-size:12.5px;border-bottom:1px solid #EFEEE7;}
+  .req-table tr.insufficient td{color:var(--red);font-weight:600;}
+  .link-btn{background:none;border:none;color:var(--green-700);font-weight:600;font-size:12.5px;padding:0;}
+  .link-btn:hover{text-decoration:underline;}
+
+  @media (max-width:840px){
+    .sidebar{width:72px;padding:16px 8px;}
+    .sidebar .label-text{display:none;}
+    .brand h1, .brand .tag{display:none;}
+    .stat-grid{grid-template-columns:repeat(2,1fr);}
+    .topbar{padding:16px 18px;flex-direction:column;align-items:flex-start;gap:10px;}
+    .view{padding:18px;}
   }
-  .wrap{ max-width: 920px; margin:0 auto; }
-
-  /* ---- Hero ---- */
-  .hero{ text-align:center; margin-bottom:46px; }
-  .eyebrow{
-    display:inline-block; font-size:12px; letter-spacing:0.32em; color:var(--coral);
-    font-weight:700; margin-bottom:14px; text-transform:uppercase;
-  }
-  .hero h1{
-    font-size: clamp(30px, 5vw, 46px);
-    font-weight:900; color:var(--violet-deep); letter-spacing:0.02em; line-height:1.25;
-  }
-  .hero h1 span{ color:var(--coral); }
-  .hero p{ margin-top:14px; font-size:15.5px; color:var(--ink-soft); line-height:1.8; max-width:560px; margin-left:auto; margin-right:auto; }
-
-  /* ---- progress ---- */
-  .progress{ display:flex; justify-content:center; align-items:center; gap:10px; margin: 28px 0 40px; }
-  .dot{ width:34px; height:34px; border-radius:50%; border:2px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; color:var(--ink-soft); background:var(--card); transition:.3s; }
-  .dot.filled{ background:var(--violet); border-color:var(--violet); color:#fff; }
-  .progress-label{ font-size:13px; color:var(--ink-soft); margin-left:8px; }
-
-  /* ---- grid ---- */
-  #pickScreen{ animation: fade .5s ease; }
-  .grid{
-    display:grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr)); gap:16px;
-  }
-  .card{
-    background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px 14px 16px;
-    text-align:center; cursor:pointer; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
-    position:relative; user-select:none;
-  }
-  .card:hover{ transform: translateY(-4px); box-shadow: var(--shadow); }
-  .card.selected{ border-color: var(--violet); box-shadow: 0 0 0 3px rgba(74,63,107,0.14), var(--shadow); }
-  .card.selected::after{
-    content:"✓"; position:absolute; top:10px; right:10px; width:22px; height:22px; border-radius:50%;
-    background:var(--violet); color:#fff; font-size:12px; font-weight:900; display:flex; align-items:center; justify-content:center;
-  }
-  .badge{ width:64px; height:64px; margin:0 auto 12px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
-  .badge svg{ width:30px; height:30px; }
-  .card h3{ font-size:15px; font-weight:800; color:var(--violet-deep); }
-  .card p{ font-size:11.5px; color:var(--ink-soft); margin-top:5px; line-height:1.5; }
-
-  .cta-row{ text-align:center; margin-top:36px; }
-  .btn{
-    appearance:none; border:none; cursor:pointer; font-family:inherit;
-    background:var(--violet); color:#fff; font-size:15px; font-weight:800;
-    padding:14px 34px; border-radius:100px; letter-spacing:0.02em;
-    box-shadow: 0 8px 20px rgba(74,63,107,0.28);
-    transition: transform .15s ease, opacity .15s ease, box-shadow .15s ease;
-  }
-  .btn:disabled{ opacity:.35; cursor:not-allowed; box-shadow:none; }
-  .btn:not(:disabled):hover{ transform: translateY(-2px); box-shadow: 0 12px 26px rgba(74,63,107,0.34); }
-  .btn.ghost{ background:transparent; color:var(--violet); border:1.5px solid var(--violet); box-shadow:none; }
-
-  /* ---- loading ---- */
-  #loadScreen{ display:none; text-align:center; padding: 90px 0; }
-  .spinner{
-    width:64px; height:64px; margin:0 auto 22px; border-radius:50%;
-    border:3px solid var(--line); border-top-color:var(--coral); animation: spin 0.9s linear infinite;
-  }
-  #loadScreen p{ color:var(--ink-soft); font-size:14px; letter-spacing:0.04em; }
-
-  /* ---- result ---- */
-  #resultScreen{ display:none; animation: fade .6s ease; }
-  .result-hero{
-    background: linear-gradient(135deg, var(--violet) 0%, var(--violet-deep) 100%);
-    border-radius:26px; padding:40px 30px; text-align:center; color:#fff; position:relative; overflow:hidden;
-  }
-  .result-hero::before{
-    content:""; position:absolute; inset:0;
-    background: radial-gradient(circle at 80% 0%, rgba(232,146,124,0.35), transparent 55%);
-  }
-  .result-hero .type{ font-size:56px; font-weight:900; letter-spacing:0.08em; position:relative; }
-  .result-hero .title{ font-size:19px; font-weight:800; margin-top:6px; color:#F3D9C6; position:relative; }
-  .result-hero .desc{ margin-top:16px; font-size:14.5px; line-height:1.85; color:#E3DEEF; max-width:600px; margin-left:auto;margin-right:auto; position:relative; }
-
-  .compass{ margin-top:30px; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:26px 28px; }
-  .compass h4{ font-size:13px; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:18px; font-weight:800; }
-  .dim{ margin-bottom:16px; }
-  .dim:last-child{ margin-bottom:0; }
-  .dim-labels{ display:flex; justify-content:space-between; font-size:12.5px; font-weight:700; color:var(--violet-deep); margin-bottom:6px; }
-  .dim-track{ position:relative; height:8px; background:var(--line); border-radius:6px; }
-  .dim-fill{ position:absolute; top:0; bottom:0; width:2px; background:transparent; }
-  .dim-marker{ position:absolute; top:-4px; width:16px; height:16px; border-radius:50%; background:var(--coral); border:3px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,0.18); transform:translateX(-50%); transition: left .8s cubic-bezier(.2,.8,.2,1); }
-
-  .soulmate{ margin-top:24px; display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
-  @media(max-width:600px){ .soulmate{ grid-template-columns: 1fr; } }
-  .sm-card{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px; }
-  .sm-card .tag{ font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); }
-  .sm-card .sm-type{ font-size:28px; font-weight:900; color:var(--violet-deep); margin:6px 0 10px; }
-  .sm-card p{ font-size:13.5px; line-height:1.75; color:var(--ink-soft); }
-
-  .tip{ margin-top:20px; background: #FBEFE6; border:1px solid #F0D9C4; border-radius:16px; padding:18px 20px; font-size:13.5px; line-height:1.75; color:#7A5230; }
-  .tip b{ color:var(--violet-deep); }
-
-  .picked-row{ margin-top:26px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
-  .picked-chip{ display:flex; align-items:center; gap:8px; background:var(--card); border:1px solid var(--line); border-radius:100px; padding:6px 14px 6px 6px; font-size:12.5px; font-weight:700; color:var(--violet-deep); }
-  .picked-chip .mini{ width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
-  .picked-chip .mini svg{ width:13px; height:13px; }
-
-  .footer-actions{ text-align:center; margin-top:34px; }
-
-  @keyframes fade{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
-  @keyframes spin{ to{ transform: rotate(360deg); } }
 </style>
 </head>
 <body>
-<div class="wrap">
 
-  <div class="hero">
-    <span class="eyebrow">Personality Compass</span>
-    <h1>选 <span>3 个</span> 卡通人物<br>拼出你的人格与灵魂伴侣</h1>
-    <p>每个角色都带着独特的性格密码。凭直觉挑出最吸引你的三位，我们会据此推演你的 MBTI 类型，并为你分析最合拍的灵魂伴侣画像。</p>
-  </div>
-
-  <div class="progress" id="progress">
-    <div class="dot" data-i="1">1</div>
-    <div class="dot" data-i="2">2</div>
-    <div class="dot" data-i="3">3</div>
-    <span class="progress-label" id="progressLabel">已选 0 / 3</span>
-  </div>
-
-  <div id="pickScreen">
-    <div class="grid" id="grid"></div>
-    <div class="cta-row">
-      <button class="btn" id="analyzeBtn" disabled>开始分析人格</button>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="tag">TRACE·LOT</span>
+      <h1>库存追踪</h1>
     </div>
-  </div>
+    <nav>
+      <button class="nav-btn active" data-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        <span class="label-text">概览</span>
+      </button>
+      <button class="nav-btn" data-view="inventory">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>
+        <span class="label-text">库存商品</span>
+      </button>
+      <button class="nav-btn" data-view="production">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.5 3.5L20 3l-1.5 4.5L22 10l-4.5.5L16 15l-3-3.5L10 15l-1.5-4.5L4 10l3.5-2.5L6 3l4.5 2.5L14 2z"/><path d="M4 21h16"/></svg>
+        <span class="label-text">生产订单</span>
+      </button>
+      <button class="nav-btn" data-view="suppliers">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v10a1 1 0 001 1h14a1 1 0 001-1V9"/><path d="M9 20v-6h6v6"/></svg>
+        <span class="label-text">供应商档案</span>
+      </button>
+      <button class="nav-btn" data-view="history">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        <span class="label-text">出入库记录</span>
+      </button>
+    </nav>
+    <div class="sidebar-foot label-text">数据已同步保存<br>所有操作实时记录</div>
+  </aside>
 
-  <div id="loadScreen">
-    <div class="spinner"></div>
-    <p id="loadText">正在解析人格密码…</p>
-  </div>
+  <main>
+    <header class="topbar">
+      <div>
+        <h2 id="page-title">概览</h2>
+        <div class="sub" id="page-sub">今天是 <span id="today-date"></span></div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" id="btn-open-stockin">＋ 入库</button>
+        <button class="btn btn-out" id="btn-open-stockout">− 出库</button>
+      </div>
+    </header>
 
-  <div id="resultScreen"></div>
+    <!-- Dashboard -->
+    <section id="view-dashboard" class="view">
+      <div class="stat-grid">
+        <div class="stat-card"><div class="label">商品种类</div><div class="value" id="stat-products">0</div></div>
+        <div class="stat-card"><div class="label">库存总量</div><div class="value" id="stat-totalstock">0</div></div>
+        <div class="stat-card warn"><div class="label">库存偏低</div><div class="value" id="stat-low">0</div></div>
+        <div class="stat-card danger"><div class="label">已缺货</div><div class="value" id="stat-out">0</div></div>
+      </div>
 
+      <div class="panel">
+        <div class="panel-head"><h3>需要关注的库存</h3></div>
+        <table>
+          <thead><tr><th>商品</th><th>SKU</th><th>当前库存</th><th>安全库存</th><th>状态</th></tr></thead>
+          <tbody id="low-stock-body"></tbody>
+        </table>
+        <div id="low-stock-empty" class="empty-state hidden">
+          <div class="title">库存状态良好</div>
+          <div>目前没有需要补货的商品</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h3>最近动态</h3></div>
+        <table>
+          <thead><tr><th>时间</th><th>类型</th><th>商品</th><th>数量</th><th>批次号</th><th>往来方</th></tr></thead>
+          <tbody id="recent-tx-body"></tbody>
+        </table>
+        <div id="recent-tx-empty" class="empty-state hidden">
+          <div class="title">还没有出入库记录</div>
+          <div>点击右上角「入库」开始记录第一笔库存</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Inventory -->
+    <section id="view-inventory" class="view hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>商品库存清单</h3>
+          <button class="btn btn-ghost btn-sm" id="btn-open-product">＋ 新建商品</button>
+        </div>
+        <div class="search-bar">
+          <input type="text" id="inv-search" placeholder="搜索商品名称或 SKU...">
+          <select id="inv-filter">
+            <option value="all">全部状态</option>
+            <option value="low">库存偏低</option>
+            <option value="out">已缺货</option>
+          </select>
+        </div>
+        <table>
+          <thead><tr><th>商品</th><th>SKU</th><th>分类</th><th>当前库存</th><th>安全库存</th><th>状态</th><th>操作</th></tr></thead>
+          <tbody id="inventory-body"></tbody>
+        </table>
+        <div id="inventory-empty" class="empty-state hidden">
+          <div class="title">还没有商品</div>
+          <div>点击「新建商品」添加第一个原料或成品</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Production -->
+    <section id="view-production" class="view hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>生产配方（BOM）</h3>
+          <button class="btn btn-ghost btn-sm" id="btn-open-recipe">＋ 新建配方</button>
+        </div>
+        <table>
+          <thead><tr><th>成品</th><th>原料构成（每 1 单位成品所需）</th><th>操作</th></tr></thead>
+          <tbody id="recipe-body"></tbody>
+        </table>
+        <div id="recipe-empty" class="empty-state hidden">
+          <div class="title">还没有生产配方</div>
+          <div>先新建一个配方，定义生产某个成品所需的原料用量</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>生产订单</h3>
+          <button class="btn btn-primary btn-sm" id="btn-open-production">＋ 新建生产订单</button>
+        </div>
+        <table>
+          <thead><tr><th>时间</th><th>生产单号</th><th>成品</th><th>产出数量</th><th>产出批次</th><th>消耗原料</th></tr></thead>
+          <tbody id="production-body"></tbody>
+        </table>
+        <div id="production-empty" class="empty-state hidden">
+          <div class="title">还没有生产订单</div>
+          <div>创建配方后，点击「新建生产订单」记录一次生产：自动扣减原料、增加成品库存</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Suppliers -->
+    <section id="view-suppliers" class="view hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>供应商档案</h3>
+          <button class="btn btn-ghost btn-sm" id="btn-open-supplier">＋ 新建供应商</button>
+        </div>
+        <div class="search-bar">
+          <input type="text" id="sup-search" placeholder="搜索供应商名称或联系人...">
+        </div>
+        <table>
+          <thead><tr><th>供应商名称</th><th>联系人</th><th>联系电话</th><th>地址</th><th>备注</th><th>操作</th></tr></thead>
+          <tbody id="supplier-body"></tbody>
+        </table>
+        <div id="supplier-empty" class="empty-state hidden">
+          <div class="title">还没有供应商档案</div>
+          <div>新建供应商后，入库时可以直接从列表中选择，无需重复输入</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- History -->
+    <section id="view-history" class="view hidden">
+      <div class="panel">
+        <div class="panel-head"><h3>出入库记录</h3></div>
+        <div class="search-bar">
+          <input type="text" id="hist-search" placeholder="搜索商品、批次号或往来方...">
+          <select id="hist-filter">
+            <option value="all">全部类型</option>
+            <option value="in">仅入库</option>
+            <option value="out">仅出库</option>
+          </select>
+        </div>
+        <table>
+          <thead><tr><th>时间</th><th>类型</th><th>商品</th><th>数量</th><th>批次号</th><th>保质期至</th><th>往来方</th><th>备注</th></tr></thead>
+          <tbody id="history-body"></tbody>
+        </table>
+        <div id="history-empty" class="empty-state hidden">
+          <div class="title">还没有出入库记录</div>
+          <div>所有的入库和出库操作都会显示在这里</div>
+        </div>
+      </div>
+    </section>
+  </main>
 </div>
 
+<!-- Product Modal -->
+<div class="modal-overlay hidden" id="modal-product">
+  <div class="modal">
+    <div class="modal-head"><h3 id="product-modal-title">新建商品</h3><button class="close" data-close="modal-product">×</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="product-id">
+      <div class="field"><label>商品名称</label><input type="text" id="product-name" placeholder="例如：冷冻鸡胸肉"></div>
+      <div class="field-row">
+        <div class="field"><label>SKU 编号</label><input type="text" id="product-sku" placeholder="例如：RM-CK-001" class="mono"></div>
+        <div class="field"><label>计量单位</label><input type="text" id="product-unit" placeholder="kg / 箱 / 件"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>分类</label>
+          <select id="product-category">
+            <option>原材料</option>
+            <option>包装材料</option>
+            <option>半成品</option>
+            <option>成品</option>
+          </select>
+        </div>
+        <div class="field"><label>安全库存（低于此值提醒）</label><input type="number" id="product-safety" min="0" value="0"></div>
+      </div>
+      <div class="field"><label>初始库存数量</label><input type="number" id="product-initial" min="0" value="0"></div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close="modal-product">取消</button>
+        <button class="btn btn-primary" id="btn-save-product">保存商品</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Stock In Modal -->
+<div class="modal-overlay hidden" id="modal-stockin">
+  <div class="modal">
+    <div class="modal-head"><h3>入库登记</h3><button class="close" data-close="modal-stockin">×</button></div>
+    <div class="modal-body">
+      <div class="field"><label>选择商品</label><select id="in-product"></select></div>
+      <div class="stock-preview" id="in-stock-preview"></div>
+      <div class="field-row">
+        <div class="field"><label>入库数量</label><input type="number" id="in-qty" min="0" step="any"></div>
+        <div class="field"><label>入库日期</label><input type="date" id="in-date"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>批次号 / 生产批号</label><input type="text" id="in-batch" class="mono" placeholder="例如：LOT20260711"></div>
+        <div class="field"><label>保质期至</label><input type="date" id="in-expiry"></div>
+      </div>
+      <div class="field">
+        <label>供应商</label>
+        <input type="text" id="in-supplier" list="supplier-datalist" placeholder="输入或从已有供应商中选择">
+        <datalist id="supplier-datalist"></datalist>
+        <div class="hint">未找到？<button type="button" class="link-btn" id="in-manage-supplier">去新建供应商档案</button></div>
+      </div>
+      <div class="field"><label>备注</label><textarea id="in-note" placeholder="可选"></textarea></div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close="modal-stockin">取消</button>
+        <button class="btn btn-primary" id="btn-save-in">确认入库</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Stock Out Modal -->
+<div class="modal-overlay hidden" id="modal-stockout">
+  <div class="modal">
+    <div class="modal-head"><h3>出库登记</h3><button class="close" data-close="modal-stockout">×</button></div>
+    <div class="modal-body">
+      <div class="field"><label>选择商品</label><select id="out-product"></select></div>
+      <div class="stock-preview" id="out-stock-preview"></div>
+      <div class="field-row">
+        <div class="field"><label>出库数量</label><input type="number" id="out-qty" min="0" step="any"></div>
+        <div class="field"><label>出库日期</label><input type="date" id="out-date"></div>
+      </div>
+      <div class="field"><label>批次号（可选，用于追溯）</label><input type="text" id="out-batch" class="mono" placeholder="例如：LOT20260711"></div>
+      <div class="field"><label>去向（客户 / 生产线 / 用途）</label><input type="text" id="out-customer" placeholder="例如：XX客户 / 生产车间A"></div>
+      <div class="field"><label>备注</label><textarea id="out-note" placeholder="可选"></textarea></div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close="modal-stockout">取消</button>
+        <button class="btn btn-out" id="btn-save-out" style="background:var(--red);color:#fff;border-color:var(--red);">确认出库</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recipe (BOM) Modal -->
+<div class="modal-overlay hidden" id="modal-recipe">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-head"><h3 id="recipe-modal-title">新建生产配方</h3><button class="close" data-close="modal-recipe">×</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="recipe-id">
+      <div class="field">
+        <label>成品</label>
+        <select id="recipe-product"></select>
+        <div class="hint">选择这份配方最终生产出的商品</div>
+      </div>
+      <div class="field">
+        <label>原料构成（生产 1 单位成品所需数量）</label>
+        <div class="bom-rows" id="bom-rows"></div>
+        <button class="btn btn-ghost btn-sm" id="btn-add-bom-row" type="button">＋ 添加原料</button>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close="modal-recipe">取消</button>
+        <button class="btn btn-primary" id="btn-save-recipe">保存配方</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Production Order Modal -->
+<div class="modal-overlay hidden" id="modal-production">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-head"><h3>新建生产订单</h3><button class="close" data-close="modal-production">×</button></div>
+    <div class="modal-body">
+      <div class="field"><label>选择配方 / 成品</label><select id="prod-recipe"></select></div>
+      <div class="field"><label>计划生产数量</label><input type="number" id="prod-qty" min="0" step="any"></div>
+      <div id="prod-requirements"></div>
+      <div class="field-row">
+        <div class="field"><label>生产日期</label><input type="date" id="prod-date"></div>
+        <div class="field"><label>产出批次号</label><input type="text" id="prod-batch" class="mono" placeholder="例如：LOT20260711-A"></div>
+      </div>
+      <div class="field"><label>产出保质期至（可选）</label><input type="date" id="prod-expiry"></div>
+      <div class="field"><label>备注</label><textarea id="prod-note" placeholder="可选"></textarea></div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close="modal-production">取消</button>
+        <button class="btn btn-primary" id="btn-save-production">确认生产（扣料入库）</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Supplier Modal -->
+<div class="modal-overlay hidden" id="modal-supplier">
+  <div class="modal">
+    <div class="modal-head"><h3 id="supplier-modal-title">新建供应商</h3><button class="close" data-close="modal-supplier">×</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="supplier-id">
+      <div class="field"><label>供应商名称</label><input type="text" id="supplier-name" placeholder="例如：XX农业有限公司"></div>
+      <div class="field-row">
+        <div class="field"><label>联系人</label><input type="text" id="supplier-contact" placeholder="姓名"></div>
+        <div class="field"><label>联系电话</label><input type="text" id="supplier-phone" placeholder="手机号 / 座机"></div>
+      </div>
+      <div class="field"><label>地址</label><input type="text" id="supplier-address" placeholder="可选"></div>
+      <div class="field"><label>备注</label><textarea id="supplier-note" placeholder="例如：主要供应冷冻肉类，账期30天"></textarea></div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close="modal-supplier">取消</button>
+        <button class="btn btn-primary" id="btn-save-supplier">保存供应商</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
 <script>
-/* ---------------- 角色数据 ----------------
-   vec 中各维度 +1 代表偏向 E / N / T / J，-1 代表偏向 I / S / F / P
------------------------------------------------- */
-const ICONS = {
-  sun: `<path d="M12 3v3M12 18v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M3 12h3M18 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" stroke="white" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="4" fill="white"/>`,
-  star: `<path d="M12 2l2.2 6.6H21l-5.4 4 2.1 6.6L12 15.4 6.3 19.2l2.1-6.6L3 8.6h6.8z" fill="white"/>`,
-  gear: `<path d="M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z" fill="white"/><path d="M12 2.5l1 2.6 2.7-.6 1 2.5-2.2 1.7 2.2 1.7-1 2.5-2.7-.6-1 2.6-1-2.6-2.7.6-1-2.5 2.2-1.7-2.2-1.7 1-2.5 2.7.6z" stroke="white" stroke-width="1.1" fill="none"/>`,
-  flame: `<path d="M12 2c1 3-3 4-3 8a3 3 0 006 0c1.5 1 2 2.8 2 4.2A5 5 0 0112 19a5 5 0 01-5-5c0-4 2-5 2-7 1 .5 1.5 1.5 1 2.5C11.5 6 11 4 12 2z" fill="white"/>`,
-  leaf: `<path d="M4 20c8-1 13-6 15-15-9 1-14 6-15 15z" fill="white"/><path d="M6 18c3-4 6-7 11-11" stroke="#2B2438" stroke-width="1.1" opacity="0.25"/>`,
-  anchor: `<circle cx="12" cy="5" r="2" fill="white"/><path d="M12 7v13M7 13H4a8 8 0 008 8 8 8 0 008-8h-3M8 10h8" stroke="white" stroke-width="1.8" stroke-linecap="round" fill="none"/>`,
-  owl: `<circle cx="8.5" cy="11" r="3" fill="white"/><circle cx="15.5" cy="11" r="3" fill="white"/><circle cx="8.5" cy="11" r="1.1" fill="#4A3F6B"/><circle cx="15.5" cy="11" r="1.1" fill="#4A3F6B"/><path d="M12 13.5l-1.6 2.6h3.2z" fill="white"/>`,
-  disco: `<circle cx="12" cy="12" r="7" fill="none" stroke="white" stroke-width="1.6"/><path d="M12 5v14M5 12h14M7 7l10 10M17 7L7 17" stroke="white" stroke-width="1"/>`,
-  magnifier: `<circle cx="10.5" cy="10.5" r="6" fill="none" stroke="white" stroke-width="2"/><path d="M15 15l5 5" stroke="white" stroke-width="2.2" stroke-linecap="round"/>`,
-  heart: `<path d="M12 20s-7.5-4.8-9.5-9.6C1 6.6 3.6 3 7.3 3c2 0 3.6 1 4.7 2.7C13.1 4 14.7 3 16.7 3 20.4 3 23 6.6 21.5 10.4 19.5 15.2 12 20 12 20z" fill="white"/>`,
-  shield: `<path d="M12 2l7 3v6c0 5-3.2 8.5-7 11-3.8-2.5-7-6-7-11V5z" fill="white"/><path d="M9 12l2 2 4-4" stroke="#4A3F6B" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
-  book: `<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5A1.5 1.5 0 014 18.5z" fill="white"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5A1.5 1.5 0 0020 18.5z" fill="white" opacity="0.7"/>`,
-};
+(function(){
+  const SHARED = true; // 团队共享数据：公司内所有人看到同一份库存
+  let products = [];
+  let transactions = [];
+  let recipes = [];
+  let productionOrders = [];
+  let suppliers = [];
+  let currentView = 'dashboard';
+  let bomRowCounter = 0;
 
-const CHARACTERS = [
-  { id:'captain', name:'阳光领队', tag:'把大家聚起来的人', icon:'sun', grad:'linear-gradient(135deg,#F2A65A,#E8927C)', vec:{EI:1,SN:-1,TF:-1,JP:1} },
-  { id:'poet', name:'星尘诗人', tag:'活在幻想边界的人', icon:'star', grad:'linear-gradient(135deg,#7C6FA6,#4A3F6B)', vec:{EI:-1,SN:1,TF:-1,JP:-1} },
-  { id:'weaver', name:'逻辑织造者', tag:'脑内自建体系的人', icon:'gear', grad:'linear-gradient(135deg,#5C6B8A,#33415C)', vec:{EI:-1,SN:1,TF:1,JP:1} },
-  { id:'chef', name:'热浪主厨', tag:'今朝有酒今朝欢的人', icon:'flame', grad:'linear-gradient(135deg,#F0865A,#D4574A)', vec:{EI:1,SN:-1,TF:-1,JP:-1} },
-  { id:'sprite', name:'苔径精灵', tag:'安静守护小世界的人', icon:'leaf', grad:'linear-gradient(135deg,#8FBF8A,#5A8F6C)', vec:{EI:-1,SN:-1,TF:-1,JP:-1} },
-  { id:'wave', name:'破浪船长', tag:'先冲了再说的人', icon:'anchor', grad:'linear-gradient(135deg,#4E9BB5,#2E6B85)', vec:{EI:1,SN:-1,TF:1,JP:-1} },
-  { id:'owl', name:'夜猫哲人', tag:'凌晨三点还在想为什么的人', icon:'owl', grad:'linear-gradient(135deg,#6E5A8C,#3E3358)', vec:{EI:-1,SN:1,TF:1,JP:-1} },
-  { id:'queen', name:'星光女王', tag:'走到哪都自带聚光灯的人', icon:'disco', grad:'linear-gradient(135deg,#E866A0,#C7538A)', vec:{EI:1,SN:1,TF:-1,JP:-1} },
-  { id:'detective', name:'密卷侦探', tag:'凡事都要查证到底的人', icon:'magnifier', grad:'linear-gradient(135deg,#7A7266,#4A4438)', vec:{EI:-1,SN:-1,TF:1,JP:1} },
-  { id:'healer', name:'暖光疗愈师', tag:'先照顾别人再说自己的人', icon:'heart', grad:'linear-gradient(135deg,#F0A0A8,#D46A79)', vec:{EI:1,SN:1,TF:-1,JP:1} },
-  { id:'commander', name:'钢羽统帅', tag:'把目标拆成计划表的人', icon:'shield', grad:'linear-gradient(135deg,#4A5A78,#28324A)', vec:{EI:1,SN:1,TF:1,JP:1} },
-  { id:'archivist', name:'静阁书使', tag:'把承诺记在心里的人', icon:'book', grad:'linear-gradient(135deg,#B08A5A,#7A5C36)', vec:{EI:-1,SN:-1,TF:-1,JP:1} },
-];
+  const $ = id => document.getElementById(id);
+  const fmt = n => { n = Number(n)||0; return (Math.round(n*100)/100).toLocaleString('zh-CN'); };
+  const todayISO = () => new Date().toISOString().slice(0,10);
 
-/* ---------------- MBTI 类型数据 ---------------- */
-const TYPES = {
-  ISTJ:{title:'谨慎的守护者', desc:'你靠谱、务实，一旦承诺就会认真兑现到底。你不太需要外界的掌声，把事情做扎实本身就是你的满足感来源。', tip:'恋爱里你渴望的是稳定和被信任，不喜欢被逼着表达情绪，需要伴侣懂得你用行动而非言语示爱。'},
-  ISFJ:{title:'温柔的护航者', desc:'你细心、体贴，习惯把别人的需要放在自己前面，是朋友圈里最让人安心的存在。', tip:'你需要一个能主动看见你付出、而不是把你的好当作理所当然的人。'},
-  INFJ:{title:'洞察的理想主义者', desc:'你少见地兼具敏感和坚定，总能看到事情背后更深的意义，也愿意为理想默默努力。', tip:'你需要精神共鸣远多于表面的甜蜜，一段肤浅的关系会让你很快感到疲惫。'},
-  INTJ:{title:'长远的策略家', desc:'你独立、目标感极强，习惯先在脑内把整盘棋推演清楚，再动手执行。', tip:'比起甜言蜜语，你更想要一个能被你尊重智识、也敢反驳你的伴侣。'},
-  ISTP:{title:'冷静的实干家', desc:'你动手能力强，遇事不慌，喜欢用最直接有效的方式解决问题，情绪很少写在脸上。', tip:'你需要空间感强的关系，被过度追问「你在想什么」会让你想后退。'},
-  ISFP:{title:'细腻的艺术家', desc:'你审美敏锐、性格温和,更相信亲身体验而不是道理,喜欢按自己的节奏生活。', tip:'你抗拒被安排和被评判，需要一个欣赏你独特步调、给你自由的人。'},
-  INFP:{title:'理想的调停者', desc:'你内心世界丰富，价值观强烈，总在寻找真正契合灵魂的连接，而非表面的关系。', tip:'你需要被认真倾听、被允许敏感，肤浅的敷衍会让你迅速关上心门。'},
-  INTP:{title:'钻研的思想家', desc:'你好奇心旺盛，喜欢拆解一切问题到最底层逻辑，享受纯粹的思考本身。', tip:'你需要一个能陪你脑暴到深夜、又不会逼你处理琐碎社交礼节的人。'},
-  ESTP:{title:'大胆的行动派', desc:'你反应快、敢冒险，享受当下这一刻，是朋友聚会里最能带动气氛的人。', tip:'你需要一个不会限制你自由、又能在关键时刻稳住你的伴侣。'},
-  ESFP:{title:'热情的表演者', desc:'你开朗、真诚，天生自带感染力，喜欢把快乐分享给身边每一个人。', tip:'你需要被欣赏、被回应热情，冷淡的相处方式会让你觉得很挫败。'},
-  ENFP:{title:'灵动的探索家', desc:'你充满想象力和热情，总能在平凡日子里发现新鲜的可能性，讨厌一成不变。', tip:'你需要一个能接住你天马行空、又能在你三分钟热度时温柔托底的人。'},
-  ENTP:{title:'机敏的辩论家', desc:'你思维跳跃、擅长辩论，喜欢挑战常规，享受在唇枪舌剑中碰撞出新想法。', tip:'你需要一个能跟上你脑速、也不怕被你「抬杠」的旗鼓相当的对手型伴侣。'},
-  ESTJ:{title:'高效的执行官', desc:'你条理分明，做事雷厉风行，习惯把混乱的局面快速整理成清晰的计划。', tip:'你需要一个信任你安排、又能在生活里带给你一点松弛感的人。'},
-  ESFJ:{title:'热心的联络者', desc:'你重视人际和谐，乐于照顾身边人的感受，是朋友圈的粘合剂。', tip:'你需要被明确地肯定和感谢，含糊不清的关系会让你没有安全感。'},
-  ENFJ:{title:'鼓舞的引路人', desc:'你有感染力、善于激励他人，总能看到身边人身上尚未被发现的潜力。', tip:'你付出很多，也需要一个愿意反过来照顾你情绪的人，而不是一味索取。'},
-  ENTJ:{title:'果决的指挥官', desc:'你目标清晰、执行力强，天生的领导者气场，讨厌拖泥带水的效率低下。', tip:'你需要一个有自己主见、不会被你的强势压垮，又能与你并肩前进的人。'},
-};
-
-const MATCH = {
-  ISTJ:{primary:'ESFP', primaryReason:'ESFP 的热情和随性会拉着习惯计划一切的你走出舒适区，为你的生活注入色彩，而你的稳重恰好能接住对方的冲动。', secondary:'ESTP'},
-  ISFJ:{primary:'ESTP', primaryReason:'ESTP 的果断和冒险精神能带你体验新鲜世界，而你细致的照顾会成为对方冲锋后最安心的港湾。', secondary:'ESFP'},
-  INFJ:{primary:'ENTP', primaryReason:'ENTP 天马行空的想法能不断激活你深邃的思考，而你的洞察力恰好能帮对方把灵感落地成真正有意义的事。', secondary:'ENFP'},
-  INTJ:{primary:'ENFP', primaryReason:'ENFP 的热情和感性能软化你理性的外壳，而你清晰的规划力能帮对方把满天飞的想法真正实现。', secondary:'ENTP'},
-  ISTP:{primary:'ESFJ', primaryReason:'ESFJ 温暖细腻的照顾会填补你不善表达情感的部分，而你解决问题的冷静会让对方特别有安全感。', secondary:'ESTJ'},
-  ISFP:{primary:'ESTJ', primaryReason:'ESTJ 清晰的目标感能给你随性的生活一点方向，而你的柔软和审美会让对方紧绷的节奏慢下来。', secondary:'ENFJ'},
-  INFP:{primary:'ENFJ', primaryReason:'ENFJ 会读懂你敏感细腻的内心世界，主动为你搭建安全感，而你纯粹的理想主义会深深打动对方。', secondary:'ENTJ'},
-  INTP:{primary:'ENTJ', primaryReason:'ENTJ 的执行力能把你天马行空的理论变成现实，而你天马行空的思路能不断拓宽对方的战略视野。', secondary:'ESTJ'},
-  ESTP:{primary:'ISFJ', primaryReason:'ISFJ 稳定细致的陪伴会成为你冒险之后的落脚点，而你带来的刺激感会让对方的生活变得鲜活。', secondary:'ISTJ'},
-  ESFP:{primary:'ISTJ', primaryReason:'ISTJ 的可靠和踏实会成为你享受当下时最坚实的后盾，而你的热情能软化对方过于严肃的一面。', secondary:'ISFJ'},
-  ENFP:{primary:'INFJ', primaryReason:'INFJ 深刻的理解力能接住你所有的灵感和情绪起伏，而你的活力会把对方从过度思考中拉出来。', secondary:'INTJ'},
-  ENTP:{primary:'INFJ', primaryReason:'INFJ 安静而深刻的洞察能让你的辩论和创意找到真正的意义，而你会替对方打开更广阔的世界。', secondary:'INTJ'},
-  ESTJ:{primary:'ISFP', primaryReason:'ISFP 温柔的审美和随性会为你高效的生活增添色彩，而你的可靠会给对方一种难得的安全感。', secondary:'ISTP'},
-  ESFJ:{primary:'ISTP', primaryReason:'ISTP 冷静独立的性格能让你从「照顾所有人」的疲惫中喘口气，而你的热心也会慢慢焐热对方。', secondary:'ISFP'},
-  ENFJ:{primary:'INFP', primaryReason:'INFP 纯粹的理想和敏感会让你觉得被真正理解，而你无微不至的鼓励会帮对方把梦想付诸行动。', secondary:'ISFP'},
-  ENTJ:{primary:'INTP', primaryReason:'INTP 深邃自由的思考会给你的目标注入新的可能性，而你说做就做的执行力会帮对方把想法变成现实。', secondary:'INFP'},
-};
-
-/* ---------------- 渲染角色卡片 ---------------- */
-const grid = document.getElementById('grid');
-CHARACTERS.forEach(c=>{
-  const el = document.createElement('div');
-  el.className = 'card';
-  el.dataset.id = c.id;
-  el.innerHTML = `
-    <div class="badge" style="background:${c.grad}"><svg viewBox="0 0 24 24">${ICONS[c.icon]}</svg></div>
-    <h3>${c.name}</h3>
-    <p>${c.tag}</p>
-  `;
-  el.addEventListener('click', ()=> toggleSelect(c.id, el));
-  grid.appendChild(el);
-});
-
-let selected = [];
-
-function toggleSelect(id, el){
-  const idx = selected.indexOf(id);
-  if(idx > -1){
-    selected.splice(idx,1);
-    el.classList.remove('selected');
-  } else {
-    if(selected.length >= 3) return;
-    selected.push(id);
-    el.classList.add('selected');
+  function toast(msg){
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(()=>t.classList.remove('show'), 2200);
   }
-  updateProgress();
-}
 
-function updateProgress(){
-  document.querySelectorAll('.dot').forEach((d,i)=>{
-    d.classList.toggle('filled', i < selected.length);
-  });
-  document.getElementById('progressLabel').textContent = `已选 ${selected.length} / 3`;
-  document.getElementById('analyzeBtn').disabled = selected.length !== 3;
-}
+  // ---------- Storage ----------
+  async function loadAll(){
+    try{
+      const p = await window.storage.get('products', SHARED);
+      products = p ? JSON.parse(p.value) : [];
+    }catch(e){ products = []; }
+    try{
+      const t = await window.storage.get('transactions', SHARED);
+      transactions = t ? JSON.parse(t.value) : [];
+    }catch(e){ transactions = []; }
+    try{
+      const r = await window.storage.get('recipes', SHARED);
+      recipes = r ? JSON.parse(r.value) : [];
+    }catch(e){ recipes = []; }
+    try{
+      const o = await window.storage.get('productionOrders', SHARED);
+      productionOrders = o ? JSON.parse(o.value) : [];
+    }catch(e){ productionOrders = []; }
+    try{
+      const s = await window.storage.get('suppliers', SHARED);
+      suppliers = s ? JSON.parse(s.value) : [];
+    }catch(e){ suppliers = []; }
+  }
+  async function saveProducts(){
+    try{ await window.storage.set('products', JSON.stringify(products), SHARED); }
+    catch(e){ toast('保存失败，请检查网络后重试'); }
+  }
+  async function saveTransactions(){
+    try{ await window.storage.set('transactions', JSON.stringify(transactions), SHARED); }
+    catch(e){ toast('保存失败，请检查网络后重试'); }
+  }
+  async function saveRecipes(){
+    try{ await window.storage.set('recipes', JSON.stringify(recipes), SHARED); }
+    catch(e){ toast('保存失败，请检查网络后重试'); }
+  }
+  async function saveProductionOrders(){
+    try{ await window.storage.set('productionOrders', JSON.stringify(productionOrders), SHARED); }
+    catch(e){ toast('保存失败，请检查网络后重试'); }
+  }
+  async function saveSuppliers(){
+    try{ await window.storage.set('suppliers', JSON.stringify(suppliers), SHARED); }
+    catch(e){ toast('保存失败，请检查网络后重试'); }
+  }
 
-document.getElementById('analyzeBtn').addEventListener('click', runAnalysis);
+  function uid(prefix){ return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 
-function runAnalysis(){
-  document.getElementById('pickScreen').style.display = 'none';
-  document.getElementById('progress').style.display = 'none';
-  document.getElementById('loadScreen').style.display = 'block';
+  function stockLevel(p){
+    return { current: p.stock, safety: p.safety || 0 };
+  }
+  function statusOf(p){
+    if (p.stock <= 0) return 'out';
+    if (p.safety > 0 && p.stock <= p.safety) return 'low';
+    return 'ok';
+  }
+  function pillFor(status){
+    if (status === 'out') return '<span class="pill pill-danger">缺货</span>';
+    if (status === 'low') return '<span class="pill pill-warn">偏低</span>';
+    return '<span class="pill pill-ok">正常</span>';
+  }
+  function barFor(p){
+    const status = statusOf(p);
+    const color = status === 'out' ? 'var(--red)' : status === 'low' ? 'var(--amber)' : 'var(--green-500)';
+    const pct = p.safety > 0 ? Math.min(100, Math.round((p.stock / (p.safety*2 || 1)) * 100)) : 100;
+    return `<span class="stockbar"><span class="stockbar-fill" style="width:${pct}%;background:${color}"></span></span>`;
+  }
 
-  const msgs = ['正在解析人格密码…','正在校准四大维度…','正在寻找灵魂坐标…'];
-  let i = 0;
-  const loadText = document.getElementById('loadText');
-  const timer = setInterval(()=>{
-    i = (i+1) % msgs.length;
-    loadText.textContent = msgs[i];
-  }, 500);
-
-  setTimeout(()=>{
-    clearInterval(timer);
-    document.getElementById('loadScreen').style.display = 'none';
-    showResult();
-  }, 1600);
-}
-
-function showResult(){
-  const chars = selected.map(id => CHARACTERS.find(c=>c.id===id));
-  const dims = {EI:0,SN:0,TF:0,JP:0};
-  chars.forEach(c=>{
-    dims.EI += c.vec.EI; dims.SN += c.vec.SN; dims.TF += c.vec.TF; dims.JP += c.vec.JP;
-  });
-  const type = (dims.EI>0?'E':'I') + (dims.SN>0?'N':'S') + (dims.TF>0?'T':'F') + (dims.JP>0?'J':'P');
-  const info = TYPES[type];
-  const match = MATCH[type];
-
-  const pct = v => ((v + 3) / 6) * 100; // -3..3 -> 0..100
-
-  const chipsHtml = chars.map(c => `
-    <div class="picked-chip">
-      <span class="mini" style="background:${c.grad}"><svg viewBox="0 0 24 24">${ICONS[c.icon]}</svg></span>
-      ${c.name}
-    </div>
-  `).join('');
-
-  const resultScreen = document.getElementById('resultScreen');
-  resultScreen.innerHTML = `
-    <div class="result-hero">
-      <div class="type">${type}</div>
-      <div class="title">${info.title}</div>
-      <div class="desc">${info.desc}</div>
-    </div>
-
-    <div class="picked-row">${chipsHtml}</div>
-
-    <div class="compass">
-      <h4>人格罗盘 · 四维倾向</h4>
-      ${dimRow('外向 E', '内向 I', dims.EI, pct)}
-      ${dimRow('直觉 N', '感觉 S', dims.SN, pct)}
-      ${dimRow('思考 T', '情感 F', dims.TF, pct)}
-      ${dimRow('判断 J', '知觉 P', dims.JP, pct)}
-    </div>
-
-    <div class="soulmate">
-      <div class="sm-card">
-        <div class="tag">首选灵魂伴侣</div>
-        <div class="sm-type">${match.primary}</div>
-        <p>${match.primaryReason}</p>
-      </div>
-      <div class="sm-card">
-        <div class="tag">次选灵魂伴侣</div>
-        <div class="sm-type">${match.secondary}</div>
-        <p>与 ${match.primary} 类似，${match.secondary} 也能在关键特质上与你形成互补，是同样值得留意的类型。</p>
-      </div>
-    </div>
-
-    <div class="tip"><b>相处小贴士：</b>${info.tip}</div>
-
-    <div class="footer-actions">
-      <button class="btn ghost" id="restartBtn">重新选择</button>
-    </div>
-  `;
-  resultScreen.style.display = 'block';
-
-  // animate markers after paint
-  requestAnimationFrame(()=>{
-    document.querySelectorAll('.dim-marker').forEach(m=>{
-      m.style.left = m.dataset.target + '%';
+  // ---------- Navigation ----------
+  document.querySelectorAll('.nav-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      currentView = btn.dataset.view;
+      document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));
+      $('view-' + currentView).classList.remove('hidden');
+      const titles = {dashboard:['概览','今天是 '+ new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'})], inventory:['库存商品','管理商品与安全库存设置'], production:['生产订单','按配方将原料消耗转换为成品入库'], suppliers:['供应商档案','保存常用供应商信息，入库时快速选用'], history:['出入库记录','所有入库与出库操作的完整流水']};
+      $('page-title').textContent = titles[currentView][0];
+      $('page-sub').innerHTML = titles[currentView][1];
+      render();
     });
   });
 
-  document.getElementById('restartBtn').addEventListener('click', ()=>{
-    selected = [];
-    document.querySelectorAll('.card').forEach(el=>el.classList.remove('selected'));
-    updateProgress();
-    resultScreen.style.display = 'none';
-    document.getElementById('progress').style.display = 'flex';
-    document.getElementById('pickScreen').style.display = 'block';
-    window.scrollTo({top:0, behavior:'smooth'});
+  // ---------- Modals ----------
+  function openModal(id){ $(id).classList.remove('hidden'); }
+  function closeModal(id){ $(id).classList.add('hidden'); }
+  document.querySelectorAll('[data-close]').forEach(el=>{
+    el.addEventListener('click', ()=>closeModal(el.dataset.close));
   });
-}
+  document.querySelectorAll('.modal-overlay').forEach(ov=>{
+    ov.addEventListener('click', e=>{ if(e.target === ov) closeModal(ov.id); });
+  });
 
-function dimRow(leftLabel, rightLabel, value, pct){
-  const target = pct(value);
-  return `
-    <div class="dim">
-      <div class="dim-labels"><span>${leftLabel}</span><span>${rightLabel}</span></div>
-      <div class="dim-track">
-        <div class="dim-marker" data-target="${target}" style="left:50%"></div>
-      </div>
-    </div>
-  `;
-}
+  // ---- Product modal ----
+  $('btn-open-product').addEventListener('click', ()=>{
+    $('product-modal-title').textContent = '新建商品';
+    $('product-id').value = '';
+    $('product-name').value = '';
+    $('product-sku').value = '';
+    $('product-unit').value = '';
+    $('product-category').value = '原材料';
+    $('product-safety').value = 0;
+    $('product-initial').value = 0;
+    $('product-initial').disabled = false;
+    $('product-initial').parentElement.classList.remove('hidden');
+    openModal('modal-product');
+  });
 
-updateProgress();
+  function openEditProduct(id){
+    const p = products.find(x=>x.id===id);
+    if(!p) return;
+    $('product-modal-title').textContent = '编辑商品';
+    $('product-id').value = p.id;
+    $('product-name').value = p.name;
+    $('product-sku').value = p.sku;
+    $('product-unit').value = p.unit;
+    $('product-category').value = p.category;
+    $('product-safety').value = p.safety;
+    $('product-initial').parentElement.classList.add('hidden');
+    openModal('modal-product');
+  }
+
+  $('btn-save-product').addEventListener('click', async ()=>{
+    const name = $('product-name').value.trim();
+    const sku = $('product-sku').value.trim();
+    const unit = $('product-unit').value.trim() || '件';
+    if(!name || !sku){ toast('请填写商品名称和 SKU'); return; }
+    const id = $('product-id').value;
+    if(id){
+      const p = products.find(x=>x.id===id);
+      p.name = name; p.sku = sku; p.unit = unit;
+      p.category = $('product-category').value;
+      p.safety = Number($('product-safety').value)||0;
+    } else {
+      if(products.some(x=>x.sku.toLowerCase()===sku.toLowerCase())){ toast('该 SKU 已存在'); return; }
+      products.push({
+        id: uid('p'),
+        name, sku, unit,
+        category: $('product-category').value,
+        safety: Number($('product-safety').value)||0,
+        stock: Number($('product-initial').value)||0,
+        createdAt: Date.now()
+      });
+    }
+    await saveProducts();
+    closeModal('modal-product');
+    toast('商品已保存');
+    render();
+  });
+
+  // ---- Stock In modal ----
+  function populateProductSelect(sel){
+    sel.innerHTML = products.map(p=>`<option value="${p.id}">${escapeHtml(p.name)} (${escapeHtml(p.sku)})</option>`).join('') || '<option value="">请先新建商品</option>';
+  }
+  function updatePreview(previewId, productId, unitLabelSuffix){
+    const p = products.find(x=>x.id===productId);
+    const el = $(previewId);
+    if(!p){ el.innerHTML = '暂无商品数据'; return; }
+    el.innerHTML = `当前库存：<b>${fmt(p.stock)} ${escapeHtml(p.unit)}</b> ・ 安全库存：${fmt(p.safety)} ${escapeHtml(p.unit)}`;
+  }
+
+  $('btn-open-stockin').addEventListener('click', ()=>{
+    if(products.length===0){ toast('请先新建商品再入库'); return; }
+    populateProductSelect($('in-product'));
+    populateSupplierDatalist();
+    $('in-qty').value='';
+    $('in-date').value = todayISO();
+    $('in-batch').value='';
+    $('in-expiry').value='';
+    $('in-supplier').value='';
+    $('in-note').value='';
+    updatePreview('in-stock-preview', $('in-product').value);
+    openModal('modal-stockin');
+  });
+  $('in-product').addEventListener('change', e=>updatePreview('in-stock-preview', e.target.value));
+
+  $('btn-save-in').addEventListener('click', async ()=>{
+    const pid = $('in-product').value;
+    const qty = Number($('in-qty').value);
+    if(!pid){ toast('请选择商品'); return; }
+    if(!qty || qty<=0){ toast('请输入有效的入库数量'); return; }
+    const p = products.find(x=>x.id===pid);
+    p.stock = (p.stock||0) + qty;
+    transactions.unshift({
+      id: uid('t'), type:'in', productId: pid,
+      qty, date: $('in-date').value || todayISO(),
+      batch: $('in-batch').value.trim(),
+      expiry: $('in-expiry').value,
+      partner: $('in-supplier').value.trim(),
+      note: $('in-note').value.trim(),
+      createdAt: Date.now()
+    });
+    await Promise.all([saveProducts(), saveTransactions()]);
+    closeModal('modal-stockin');
+    toast('入库成功，库存已更新');
+    render();
+  });
+
+  // ---- Stock Out modal ----
+  $('btn-open-stockout').addEventListener('click', ()=>{
+    if(products.length===0){ toast('请先新建商品再出库'); return; }
+    populateProductSelect($('out-product'));
+    $('out-qty').value='';
+    $('out-date').value = todayISO();
+    $('out-batch').value='';
+    $('out-customer').value='';
+    $('out-note').value='';
+    updatePreview('out-stock-preview', $('out-product').value);
+    openModal('modal-stockout');
+  });
+  $('out-product').addEventListener('change', e=>updatePreview('out-stock-preview', e.target.value));
+
+  $('btn-save-out').addEventListener('click', async ()=>{
+    const pid = $('out-product').value;
+    const qty = Number($('out-qty').value);
+    if(!pid){ toast('请选择商品'); return; }
+    if(!qty || qty<=0){ toast('请输入有效的出库数量'); return; }
+    const p = products.find(x=>x.id===pid);
+    if(qty > p.stock){
+      if(!confirm(`当前库存仅有 ${fmt(p.stock)} ${p.unit}，出库数量将导致库存为负，是否继续？`)) return;
+    }
+    p.stock = (p.stock||0) - qty;
+    transactions.unshift({
+      id: uid('t'), type:'out', productId: pid,
+      qty, date: $('out-date').value || todayISO(),
+      batch: $('out-batch').value.trim(),
+      expiry: '',
+      partner: $('out-customer').value.trim(),
+      note: $('out-note').value.trim(),
+      createdAt: Date.now()
+    });
+    await Promise.all([saveProducts(), saveTransactions()]);
+    closeModal('modal-stockout');
+    toast('出库成功，库存已更新');
+    render();
+  });
+
+  // ---------- Render ----------
+  function escapeHtml(s){
+    return String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function productName(id){
+    const p = products.find(x=>x.id===id);
+    return p ? p.name : '（商品已删除）';
+  }
+  function productUnit(id){
+    const p = products.find(x=>x.id===id);
+    return p ? p.unit : '';
+  }
+
+  function renderDashboard(){
+    $('stat-products').textContent = products.length;
+    $('stat-totalstock').textContent = fmt(products.reduce((s,p)=>s+(p.stock||0),0));
+    const low = products.filter(p=>statusOf(p)==='low');
+    const out = products.filter(p=>statusOf(p)==='out');
+    $('stat-low').textContent = low.length;
+    $('stat-out').textContent = out.length;
+
+    const attention = products.filter(p=>statusOf(p)!=='ok').sort((a,b)=> (a.stock - a.safety) - (b.stock - b.safety));
+    $('low-stock-body').innerHTML = attention.map(p=>`
+      <tr>
+        <td><b>${escapeHtml(p.name)}</b></td>
+        <td class="mono">${escapeHtml(p.sku)}</td>
+        <td>${barFor(p)}${fmt(p.stock)} ${escapeHtml(p.unit)}</td>
+        <td>${fmt(p.safety)} ${escapeHtml(p.unit)}</td>
+        <td>${pillFor(statusOf(p))}</td>
+      </tr>`).join('');
+    $('low-stock-empty').classList.toggle('hidden', attention.length>0);
+    document.querySelector('#view-dashboard .panel:nth-of-type(1) table').classList.toggle('hidden', attention.length===0);
+
+    const recent = transactions.slice(0,8);
+    $('recent-tx-body').innerHTML = recent.map(t=>`
+      <tr>
+        <td>${escapeHtml(t.date)}</td>
+        <td>${t.type==='in'?'<span class="pill pill-in">入库</span>':'<span class="pill pill-out">出库</span>'}</td>
+        <td>${escapeHtml(productName(t.productId))}</td>
+        <td>${t.type==='in'?'+':'−'}${fmt(t.qty)} ${escapeHtml(productUnit(t.productId))}</td>
+        <td class="mono">${escapeHtml(t.batch)||'—'}</td>
+        <td>${escapeHtml(t.partner)||'—'}</td>
+      </tr>`).join('');
+    $('recent-tx-empty').classList.toggle('hidden', recent.length>0);
+    document.querySelector('#view-dashboard .panel:nth-of-type(2) table').classList.toggle('hidden', recent.length===0);
+  }
+
+  function renderInventory(){
+    const q = ($('inv-search').value||'').toLowerCase();
+    const filt = $('inv-filter').value;
+    let list = products.filter(p=>{
+      const matchQ = !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q);
+      const st = statusOf(p);
+      const matchF = filt==='all' || st===filt;
+      return matchQ && matchF;
+    });
+    $('inventory-body').innerHTML = list.map(p=>`
+      <tr>
+        <td><b>${escapeHtml(p.name)}</b></td>
+        <td class="mono">${escapeHtml(p.sku)}</td>
+        <td>${escapeHtml(p.category)}</td>
+        <td>${barFor(p)}${fmt(p.stock)} ${escapeHtml(p.unit)}</td>
+        <td>${fmt(p.safety)} ${escapeHtml(p.unit)}</td>
+        <td>${pillFor(statusOf(p))}</td>
+        <td class="row-actions">
+          <button class="icon-btn" data-edit="${p.id}" title="编辑">编辑</button>
+        </td>
+      </tr>`).join('');
+    $('inventory-empty').classList.toggle('hidden', products.length>0);
+    document.querySelector('#view-inventory table').classList.toggle('hidden', list.length===0);
+    document.querySelectorAll('[data-edit]').forEach(btn=>{
+      btn.addEventListener('click', ()=>openEditProduct(btn.dataset.edit));
+    });
+  }
+
+  function renderHistory(){
+    const q = ($('hist-search').value||'').toLowerCase();
+    const filt = $('hist-filter').value;
+    let list = transactions.filter(t=>{
+      const name = productName(t.productId).toLowerCase();
+      const matchQ = !q || name.includes(q) || (t.batch||'').toLowerCase().includes(q) || (t.partner||'').toLowerCase().includes(q);
+      const matchF = filt==='all' || t.type===filt;
+      return matchQ && matchF;
+    });
+    $('history-body').innerHTML = list.map(t=>`
+      <tr>
+        <td>${escapeHtml(t.date)}</td>
+        <td>${t.type==='in'?'<span class="pill pill-in">入库</span>':'<span class="pill pill-out">出库</span>'}</td>
+        <td><b>${escapeHtml(productName(t.productId))}</b></td>
+        <td>${t.type==='in'?'+':'−'}${fmt(t.qty)} ${escapeHtml(productUnit(t.productId))}</td>
+        <td class="mono">${escapeHtml(t.batch)||'—'}</td>
+        <td>${escapeHtml(t.expiry)||'—'}</td>
+        <td>${escapeHtml(t.partner)||'—'}</td>
+        <td>${escapeHtml(t.note)||'—'}</td>
+      </tr>`).join('');
+    $('history-empty').classList.toggle('hidden', transactions.length>0);
+    document.querySelector('#view-history table').classList.toggle('hidden', list.length===0);
+  }
+
+  // ---------- Recipes (BOM) ----------
+  function addBomRow(materialId, qty){
+    bomRowCounter++;
+    const rowId = 'bomrow_' + bomRowCounter;
+    const wrap = document.createElement('div');
+    wrap.className = 'bom-row';
+    wrap.id = rowId;
+    const materialOptions = products.map(p=>`<option value="${p.id}" ${p.id===materialId?'selected':''}>${escapeHtml(p.name)} (${escapeHtml(p.sku)})</option>`).join('');
+    wrap.innerHTML = `
+      <select class="bom-material">${materialOptions}</select>
+      <input type="number" class="bom-qty" min="0" step="any" placeholder="用量" value="${qty!=null?qty:''}">
+      <button type="button" class="bom-remove" title="移除">×</button>`;
+    wrap.querySelector('.bom-remove').addEventListener('click', ()=>wrap.remove());
+    $('bom-rows').appendChild(wrap);
+  }
+  $('btn-add-bom-row').addEventListener('click', ()=>addBomRow(products[0] ? products[0].id : null, ''));
+
+  function openRecipeModal(recipeId){
+    $('bom-rows').innerHTML = '';
+    $('recipe-product').innerHTML = products.map(p=>`<option value="${p.id}">${escapeHtml(p.name)} (${escapeHtml(p.sku)})</option>`).join('') || '<option value="">请先新建商品</option>';
+    if(recipeId){
+      const r = recipes.find(x=>x.id===recipeId);
+      $('recipe-modal-title').textContent = '编辑生产配方';
+      $('recipe-id').value = r.id;
+      $('recipe-product').value = r.productId;
+      r.components.forEach(c=>addBomRow(c.materialId, c.qty));
+    } else {
+      $('recipe-modal-title').textContent = '新建生产配方';
+      $('recipe-id').value = '';
+      addBomRow(products[0] ? products[0].id : null, '');
+    }
+    openModal('modal-recipe');
+  }
+
+  $('btn-open-recipe').addEventListener('click', ()=>{
+    if(products.length===0){ toast('请先新建商品，再创建配方'); return; }
+    openRecipeModal(null);
+  });
+
+  $('btn-save-recipe').addEventListener('click', async ()=>{
+    const productId = $('recipe-product').value;
+    if(!productId){ toast('请选择成品'); return; }
+    const rows = Array.from(document.querySelectorAll('#bom-rows .bom-row'));
+    const components = rows.map(row=>({
+      materialId: row.querySelector('.bom-material').value,
+      qty: Number(row.querySelector('.bom-qty').value)
+    })).filter(c=>c.materialId && c.qty>0);
+    if(components.length===0){ toast('请至少添加一项有效原料及用量'); return; }
+    if(components.some(c=>c.materialId===productId)){ toast('原料不能与成品是同一个商品'); return; }
+    const id = $('recipe-id').value;
+    if(id){
+      const r = recipes.find(x=>x.id===id);
+      r.productId = productId;
+      r.components = components;
+    } else {
+      if(recipes.some(x=>x.productId===productId)){ toast('该成品已存在配方，请直接编辑'); return; }
+      recipes.push({ id: uid('r'), productId, components, createdAt: Date.now() });
+    }
+    await saveRecipes();
+    closeModal('modal-recipe');
+    toast('配方已保存');
+    render();
+  });
+
+  function renderRecipes(){
+    $('recipe-body').innerHTML = recipes.map(r=>{
+      const p = products.find(x=>x.id===r.productId);
+      const tags = r.components.map(c=>{
+        const m = products.find(x=>x.id===c.materialId);
+        return `<span class="bom-tag">${m?escapeHtml(m.name):'（已删除）'} × ${fmt(c.qty)} ${m?escapeHtml(m.unit):''}</span>`;
+      }).join('');
+      return `<tr>
+        <td><b>${p?escapeHtml(p.name):'（成品已删除）'}</b></td>
+        <td>${tags}</td>
+        <td class="row-actions"><button class="icon-btn" data-edit-recipe="${r.id}">编辑</button></td>
+      </tr>`;
+    }).join('');
+    $('recipe-empty').classList.toggle('hidden', recipes.length>0);
+    document.querySelector('#recipe-body').parentElement.classList.toggle('hidden', recipes.length===0);
+    document.querySelectorAll('[data-edit-recipe]').forEach(btn=>{
+      btn.addEventListener('click', ()=>openRecipeModal(btn.dataset.editRecipe));
+    });
+  }
+
+  // ---------- Production Orders ----------
+  function populateRecipeSelect(){
+    const sel = $('prod-recipe');
+    sel.innerHTML = recipes.map(r=>{
+      const p = products.find(x=>x.id===r.productId);
+      return `<option value="${r.id}">${p?escapeHtml(p.name):'（成品已删除）'}</option>`;
+    }).join('') || '<option value="">请先创建配方</option>';
+  }
+
+  function renderRequirements(){
+    const recipeId = $('prod-recipe').value;
+    const planQty = Number($('prod-qty').value) || 0;
+    const r = recipes.find(x=>x.id===recipeId);
+    const box = $('prod-requirements');
+    if(!r){ box.innerHTML = ''; return; }
+    let insufficientCount = 0;
+    const rowsHtml = r.components.map(c=>{
+      const m = products.find(x=>x.id===c.materialId);
+      const needed = c.qty * planQty;
+      const have = m ? m.stock : 0;
+      const short = needed > have;
+      if(short) insufficientCount++;
+      return `<tr class="${short?'insufficient':''}">
+        <td>${m?escapeHtml(m.name):'（已删除）'}</td>
+        <td>${fmt(needed)} ${m?escapeHtml(m.unit):''}</td>
+        <td>${fmt(have)} ${m?escapeHtml(m.unit):''}</td>
+        <td>${short?'不足':'充足'}</td>
+      </tr>`;
+    }).join('');
+    box.innerHTML = `
+      <table class="req-table">
+        <thead><tr><th>所需原料</th><th>需要用量</th><th>当前库存</th><th>状态</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+      ${insufficientCount>0?`<div class="hint" style="color:var(--red);margin-top:-8px;margin-bottom:14px;">有 ${insufficientCount} 项原料库存不足，确认生产时会再次提示</div>`:''}
+    `;
+  }
+
+  $('btn-open-production').addEventListener('click', ()=>{
+    if(recipes.length===0){ toast('请先创建生产配方'); return; }
+    populateRecipeSelect();
+    $('prod-qty').value = '';
+    $('prod-date').value = todayISO();
+    $('prod-batch').value = '';
+    $('prod-expiry').value = '';
+    $('prod-note').value = '';
+    renderRequirements();
+    openModal('modal-production');
+  });
+  $('prod-recipe').addEventListener('change', renderRequirements);
+  $('prod-qty').addEventListener('input', renderRequirements);
+
+  $('btn-save-production').addEventListener('click', async ()=>{
+    const recipeId = $('prod-recipe').value;
+    const planQty = Number($('prod-qty').value);
+    const r = recipes.find(x=>x.id===recipeId);
+    if(!r){ toast('请选择配方'); return; }
+    if(!planQty || planQty<=0){ toast('请输入有效的生产数量'); return; }
+    const finishedProduct = products.find(x=>x.id===r.productId);
+    if(!finishedProduct){ toast('成品不存在，请检查配方'); return; }
+
+    const needs = r.components.map(c=>{
+      const m = products.find(x=>x.id===c.materialId);
+      return { material: m, needed: c.qty * planQty };
+    });
+    const shortages = needs.filter(n=>n.material && n.needed > n.material.stock);
+    if(shortages.length>0){
+      const list = shortages.map(s=>`${s.material.name}（缺 ${fmt(s.needed - s.material.stock)} ${s.material.unit}）`).join('、');
+      if(!confirm(`以下原料库存不足：${list}\n是否仍要继续生产（库存将变为负数）？`)) return;
+    }
+
+    const orderNo = 'PO-' + String(productionOrders.length + 1).padStart(4,'0');
+    const date = $('prod-date').value || todayISO();
+    const batch = $('prod-batch').value.trim() || orderNo;
+    const note = $('prod-note').value.trim();
+
+    // deduct materials
+    needs.forEach(n=>{
+      if(!n.material) return;
+      n.material.stock = (n.material.stock||0) - n.needed;
+      transactions.unshift({
+        id: uid('t'), type:'out', productId: n.material.id,
+        qty: n.needed, date, batch,
+        expiry: '', partner: '生产订单 ' + orderNo,
+        note: '生产消耗：' + orderNo + (note?(' - '+note):''),
+        source: 'production', productionOrderId: null,
+        createdAt: Date.now()
+      });
+    });
+    // add finished product
+    finishedProduct.stock = (finishedProduct.stock||0) + planQty;
+    transactions.unshift({
+      id: uid('t'), type:'in', productId: finishedProduct.id,
+      qty: planQty, date, batch,
+      expiry: $('prod-expiry').value,
+      partner: '生产订单 ' + orderNo,
+      note: '生产产出：' + orderNo + (note?(' - '+note):''),
+      source: 'production', productionOrderId: null,
+      createdAt: Date.now()
+    });
+
+    productionOrders.unshift({
+      id: uid('po'), orderNo, recipeId, productId: finishedProduct.id,
+      qty: planQty, date, batch,
+      expiry: $('prod-expiry').value,
+      components: needs.map(n=>({materialId:n.material?n.material.id:null, qty:n.needed})),
+      note, createdAt: Date.now()
+    });
+
+    await Promise.all([saveProducts(), saveTransactions(), saveProductionOrders()]);
+    closeModal('modal-production');
+    toast('生产完成：原料已扣减，成品已入库');
+    render();
+  });
+
+  function renderProduction(){
+    renderRecipes();
+    $('production-body').innerHTML = productionOrders.map(o=>{
+      const p = products.find(x=>x.id===o.productId);
+      const comps = o.components.map(c=>{
+        const m = products.find(x=>x.id===c.materialId);
+        return `<span class="bom-tag">${m?escapeHtml(m.name):'（已删除）'} × ${fmt(c.qty)}</span>`;
+      }).join('');
+      return `<tr>
+        <td>${escapeHtml(o.date)}</td>
+        <td class="mono">${escapeHtml(o.orderNo)}</td>
+        <td><b>${p?escapeHtml(p.name):'（已删除）'}</b></td>
+        <td>+${fmt(o.qty)} ${p?escapeHtml(p.unit):''}</td>
+        <td class="mono">${escapeHtml(o.batch)}</td>
+        <td>${comps}</td>
+      </tr>`;
+    }).join('');
+    $('production-empty').classList.toggle('hidden', productionOrders.length>0);
+    document.querySelector('#production-body').parentElement.classList.toggle('hidden', productionOrders.length===0);
+  }
+
+  $('inv-search').addEventListener('input', renderInventory);
+
+  // ---------- Suppliers ----------
+  function populateSupplierDatalist(){
+    $('supplier-datalist').innerHTML = suppliers.map(s=>`<option value="${escapeHtml(s.name)}"></option>`).join('');
+  }
+
+  function openSupplierModal(id){
+    if(id){
+      const s = suppliers.find(x=>x.id===id);
+      $('supplier-modal-title').textContent = '编辑供应商';
+      $('supplier-id').value = s.id;
+      $('supplier-name').value = s.name;
+      $('supplier-contact').value = s.contact;
+      $('supplier-phone').value = s.phone;
+      $('supplier-address').value = s.address;
+      $('supplier-note').value = s.note;
+    } else {
+      $('supplier-modal-title').textContent = '新建供应商';
+      $('supplier-id').value = '';
+      $('supplier-name').value = '';
+      $('supplier-contact').value = '';
+      $('supplier-phone').value = '';
+      $('supplier-address').value = '';
+      $('supplier-note').value = '';
+    }
+    openModal('modal-supplier');
+  }
+
+  $('btn-open-supplier').addEventListener('click', ()=>openSupplierModal(null));
+  $('in-manage-supplier').addEventListener('click', ()=>{
+    openSupplierModal(null);
+    if($('in-supplier').value.trim()) $('supplier-name').value = $('in-supplier').value.trim();
+  });
+
+  $('btn-save-supplier').addEventListener('click', async ()=>{
+    const name = $('supplier-name').value.trim();
+    if(!name){ toast('请填写供应商名称'); return; }
+    const id = $('supplier-id').value;
+    if(id){
+      const s = suppliers.find(x=>x.id===id);
+      s.name = name;
+      s.contact = $('supplier-contact').value.trim();
+      s.phone = $('supplier-phone').value.trim();
+      s.address = $('supplier-address').value.trim();
+      s.note = $('supplier-note').value.trim();
+    } else {
+      if(suppliers.some(x=>x.name.toLowerCase()===name.toLowerCase())){ toast('该供应商已存在'); return; }
+      suppliers.push({
+        id: uid('s'), name,
+        contact: $('supplier-contact').value.trim(),
+        phone: $('supplier-phone').value.trim(),
+        address: $('supplier-address').value.trim(),
+        note: $('supplier-note').value.trim(),
+        createdAt: Date.now()
+      });
+    }
+    await saveSuppliers();
+    closeModal('modal-supplier');
+    toast('供应商已保存');
+    populateSupplierDatalist();
+    if(currentView==='suppliers') renderSuppliers();
+  });
+
+  function renderSuppliers(){
+    const q = ($('sup-search').value||'').toLowerCase();
+    const list = suppliers.filter(s=> !q || s.name.toLowerCase().includes(q) || (s.contact||'').toLowerCase().includes(q));
+    $('supplier-body').innerHTML = list.map(s=>`
+      <tr>
+        <td><b>${escapeHtml(s.name)}</b></td>
+        <td>${escapeHtml(s.contact)||'—'}</td>
+        <td class="mono">${escapeHtml(s.phone)||'—'}</td>
+        <td>${escapeHtml(s.address)||'—'}</td>
+        <td>${escapeHtml(s.note)||'—'}</td>
+        <td class="row-actions"><button class="icon-btn" data-edit-supplier="${s.id}">编辑</button></td>
+      </tr>`).join('');
+    $('supplier-empty').classList.toggle('hidden', suppliers.length>0);
+    document.querySelector('#supplier-body').parentElement.classList.toggle('hidden', list.length===0);
+    document.querySelectorAll('[data-edit-supplier]').forEach(btn=>{
+      btn.addEventListener('click', ()=>openSupplierModal(btn.dataset.editSupplier));
+    });
+  }
+  $('sup-search').addEventListener('input', renderSuppliers);
+  $('inv-filter').addEventListener('change', renderInventory);
+  $('hist-search').addEventListener('input', renderHistory);
+  $('hist-filter').addEventListener('change', renderHistory);
+
+  function render(){
+    if(currentView==='dashboard') renderDashboard();
+    else if(currentView==='inventory') renderInventory();
+    else if(currentView==='production') renderProduction();
+    else if(currentView==='suppliers') renderSuppliers();
+    else if(currentView==='history') renderHistory();
+  }
+
+  // ---------- Init ----------
+  async function init(){
+    $('today-date').textContent = new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'});
+    await loadAll();
+    populateSupplierDatalist();
+    render();
+  }
+  init();
+})();
 </script>
 </body>
 </html>
