@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>人格罗盘 · 三选定灵魂</title>
+<style>
+  :root{
+    --bg: #FAF6F0;
+    --ink: #2B2438;
+    --ink-soft: #5B5270;
+    --violet: #4A3F6B;
+    --violet-deep: #322A4C;
+    --coral: #E8927C;
+    --gold: #D4A24C;
+    --card: #FFFFFF;
+    --line: #E8E1D6;
+    --shadow: 0 10px 30px rgba(74,63,107,0.10);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 15% 8%, rgba(232,146,124,0.16), transparent 40%),
+      radial-gradient(circle at 85% 92%, rgba(74,63,107,0.10), transparent 45%),
+      var(--bg);
+    color:var(--ink);
+    font-family: "PingFang SC","Microsoft YaHei","Noto Sans SC",-apple-system,BlinkMacSystemFont,sans-serif;
+    min-height:100vh;
+    padding: 40px 20px 80px;
+  }
+  .wrap{ max-width: 920px; margin:0 auto; }
+
+  /* ---- Hero ---- */
+  .hero{ text-align:center; margin-bottom:46px; }
+  .eyebrow{
+    display:inline-block; font-size:12px; letter-spacing:0.32em; color:var(--coral);
+    font-weight:700; margin-bottom:14px; text-transform:uppercase;
+  }
+  .hero h1{
+    font-size: clamp(30px, 5vw, 46px);
+    font-weight:900; color:var(--violet-deep); letter-spacing:0.02em; line-height:1.25;
+  }
+  .hero h1 span{ color:var(--coral); }
+  .hero p{ margin-top:14px; font-size:15.5px; color:var(--ink-soft); line-height:1.8; max-width:560px; margin-left:auto; margin-right:auto; }
+
+  /* ---- progress ---- */
+  .progress{ display:flex; justify-content:center; align-items:center; gap:10px; margin: 28px 0 40px; }
+  .dot{ width:34px; height:34px; border-radius:50%; border:2px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; color:var(--ink-soft); background:var(--card); transition:.3s; }
+  .dot.filled{ background:var(--violet); border-color:var(--violet); color:#fff; }
+  .progress-label{ font-size:13px; color:var(--ink-soft); margin-left:8px; }
+
+  /* ---- grid ---- */
+  #pickScreen{ animation: fade .5s ease; }
+  .grid{
+    display:grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr)); gap:16px;
+  }
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px 14px 16px;
+    text-align:center; cursor:pointer; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    position:relative; user-select:none;
+  }
+  .card:hover{ transform: translateY(-4px); box-shadow: var(--shadow); }
+  .card.selected{ border-color: var(--violet); box-shadow: 0 0 0 3px rgba(74,63,107,0.14), var(--shadow); }
+  .card.selected::after{
+    content:"✓"; position:absolute; top:10px; right:10px; width:22px; height:22px; border-radius:50%;
+    background:var(--violet); color:#fff; font-size:12px; font-weight:900; display:flex; align-items:center; justify-content:center;
+  }
+  .badge{ width:64px; height:64px; margin:0 auto 12px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  .badge svg{ width:30px; height:30px; }
+  .card h3{ font-size:15px; font-weight:800; color:var(--violet-deep); }
+  .card p{ font-size:11.5px; color:var(--ink-soft); margin-top:5px; line-height:1.5; }
+
+  .cta-row{ text-align:center; margin-top:36px; }
+  .btn{
+    appearance:none; border:none; cursor:pointer; font-family:inherit;
+    background:var(--violet); color:#fff; font-size:15px; font-weight:800;
+    padding:14px 34px; border-radius:100px; letter-spacing:0.02em;
+    box-shadow: 0 8px 20px rgba(74,63,107,0.28);
+    transition: transform .15s ease, opacity .15s ease, box-shadow .15s ease;
+  }
+  .btn:disabled{ opacity:.35; cursor:not-allowed; box-shadow:none; }
+  .btn:not(:disabled):hover{ transform: translateY(-2px); box-shadow: 0 12px 26px rgba(74,63,107,0.34); }
+  .btn.ghost{ background:transparent; color:var(--violet); border:1.5px solid var(--violet); box-shadow:none; }
+
+  /* ---- loading ---- */
+  #loadScreen{ display:none; text-align:center; padding: 90px 0; }
+  .spinner{
+    width:64px; height:64px; margin:0 auto 22px; border-radius:50%;
+    border:3px solid var(--line); border-top-color:var(--coral); animation: spin 0.9s linear infinite;
+  }
+  #loadScreen p{ color:var(--ink-soft); font-size:14px; letter-spacing:0.04em; }
+
+  /* ---- result ---- */
+  #resultScreen{ display:none; animation: fade .6s ease; }
+  .result-hero{
+    background: linear-gradient(135deg, var(--violet) 0%, var(--violet-deep) 100%);
+    border-radius:26px; padding:40px 30px; text-align:center; color:#fff; position:relative; overflow:hidden;
+  }
+  .result-hero::before{
+    content:""; position:absolute; inset:0;
+    background: radial-gradient(circle at 80% 0%, rgba(232,146,124,0.35), transparent 55%);
+  }
+  .result-hero .type{ font-size:56px; font-weight:900; letter-spacing:0.08em; position:relative; }
+  .result-hero .title{ font-size:19px; font-weight:800; margin-top:6px; color:#F3D9C6; position:relative; }
+  .result-hero .desc{ margin-top:16px; font-size:14.5px; line-height:1.85; color:#E3DEEF; max-width:600px; margin-left:auto;margin-right:auto; position:relative; }
+
+  .compass{ margin-top:30px; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:26px 28px; }
+  .compass h4{ font-size:13px; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:18px; font-weight:800; }
+  .dim{ margin-bottom:16px; }
+  .dim:last-child{ margin-bottom:0; }
+  .dim-labels{ display:flex; justify-content:space-between; font-size:12.5px; font-weight:700; color:var(--violet-deep); margin-bottom:6px; }
+  .dim-track{ position:relative; height:8px; background:var(--line); border-radius:6px; }
+  .dim-fill{ position:absolute; top:0; bottom:0; width:2px; background:transparent; }
+  .dim-marker{ position:absolute; top:-4px; width:16px; height:16px; border-radius:50%; background:var(--coral); border:3px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,0.18); transform:translateX(-50%); transition: left .8s cubic-bezier(.2,.8,.2,1); }
+
+  .soulmate{ margin-top:24px; display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+  @media(max-width:600px){ .soulmate{ grid-template-columns: 1fr; } }
+  .sm-card{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px; }
+  .sm-card .tag{ font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); }
+  .sm-card .sm-type{ font-size:28px; font-weight:900; color:var(--violet-deep); margin:6px 0 10px; }
+  .sm-card p{ font-size:13.5px; line-height:1.75; color:var(--ink-soft); }
+
+  .tip{ margin-top:20px; background: #FBEFE6; border:1px solid #F0D9C4; border-radius:16px; padding:18px 20px; font-size:13.5px; line-height:1.75; color:#7A5230; }
+  .tip b{ color:var(--violet-deep); }
+
+  .picked-row{ margin-top:26px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  .picked-chip{ display:flex; align-items:center; gap:8px; background:var(--card); border:1px solid var(--line); border-radius:100px; padding:6px 14px 6px 6px; font-size:12.5px; font-weight:700; color:var(--violet-deep); }
+  .picked-chip .mini{ width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  .picked-chip .mini svg{ width:13px; height:13px; }
+
+  .footer-actions{ text-align:center; margin-top:34px; }
+
+  @keyframes fade{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+  @keyframes spin{ to{ transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <span class="eyebrow">Personality Compass</span>
+    <h1>选 <span>3 个</span> 卡通人物<br>拼出你的人格与灵魂伴侣</h1>
+    <p>每个角色都带着独特的性格密码。凭直觉挑出最吸引你的三位，我们会据此推演你的 MBTI 类型，并为你分析最合拍的灵魂伴侣画像。</p>
+  </div>
+
+  <div class="progress" id="progress">
+    <div class="dot" data-i="1">1</div>
+    <div class="dot" data-i="2">2</div>
+    <div class="dot" data-i="3">3</div>
+    <span class="progress-label" id="progressLabel">已选 0 / 3</span>
+  </div>
+
+  <div id="pickScreen">
+    <div class="grid" id="grid"></div>
+    <div class="cta-row">
+      <button class="btn" id="analyzeBtn" disabled>开始分析人格</button>
+    </div>
+  </div>
+
+  <div id="loadScreen">
+    <div class="spinner"></div>
+    <p id="loadText">正在解析人格密码…</p>
+  </div>
+
+  <div id="resultScreen"></div>
+
+</div>
+
+<script>
+/* ---------------- 角色数据 ----------------
+   vec 中各维度 +1 代表偏向 E / N / T / J，-1 代表偏向 I / S / F / P
+------------------------------------------------ */
+const ICONS = {
+  sun: `<path d="M12 3v3M12 18v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M3 12h3M18 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" stroke="white" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="4" fill="white"/>`,
+  star: `<path d="M12 2l2.2 6.6H21l-5.4 4 2.1 6.6L12 15.4 6.3 19.2l2.1-6.6L3 8.6h6.8z" fill="white"/>`,
+  gear: `<path d="M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z" fill="white"/><path d="M12 2.5l1 2.6 2.7-.6 1 2.5-2.2 1.7 2.2 1.7-1 2.5-2.7-.6-1 2.6-1-2.6-2.7.6-1-2.5 2.2-1.7-2.2-1.7 1-2.5 2.7.6z" stroke="white" stroke-width="1.1" fill="none"/>`,
+  flame: `<path d="M12 2c1 3-3 4-3 8a3 3 0 006 0c1.5 1 2 2.8 2 4.2A5 5 0 0112 19a5 5 0 01-5-5c0-4 2-5 2-7 1 .5 1.5 1.5 1 2.5C11.5 6 11 4 12 2z" fill="white"/>`,
+  leaf: `<path d="M4 20c8-1 13-6 15-15-9 1-14 6-15 15z" fill="white"/><path d="M6 18c3-4 6-7 11-11" stroke="#2B2438" stroke-width="1.1" opacity="0.25"/>`,
+  anchor: `<circle cx="12" cy="5" r="2" fill="white"/><path d="M12 7v13M7 13H4a8 8 0 008 8 8 8 0 008-8h-3M8 10h8" stroke="white" stroke-width="1.8" stroke-linecap="round" fill="none"/>`,
+  owl: `<circle cx="8.5" cy="11" r="3" fill="white"/><circle cx="15.5" cy="11" r="3" fill="white"/><circle cx="8.5" cy="11" r="1.1" fill="#4A3F6B"/><circle cx="15.5" cy="11" r="1.1" fill="#4A3F6B"/><path d="M12 13.5l-1.6 2.6h3.2z" fill="white"/>`,
+  disco: `<circle cx="12" cy="12" r="7" fill="none" stroke="white" stroke-width="1.6"/><path d="M12 5v14M5 12h14M7 7l10 10M17 7L7 17" stroke="white" stroke-width="1"/>`,
+  magnifier: `<circle cx="10.5" cy="10.5" r="6" fill="none" stroke="white" stroke-width="2"/><path d="M15 15l5 5" stroke="white" stroke-width="2.2" stroke-linecap="round"/>`,
+  heart: `<path d="M12 20s-7.5-4.8-9.5-9.6C1 6.6 3.6 3 7.3 3c2 0 3.6 1 4.7 2.7C13.1 4 14.7 3 16.7 3 20.4 3 23 6.6 21.5 10.4 19.5 15.2 12 20 12 20z" fill="white"/>`,
+  shield: `<path d="M12 2l7 3v6c0 5-3.2 8.5-7 11-3.8-2.5-7-6-7-11V5z" fill="white"/><path d="M9 12l2 2 4-4" stroke="#4A3F6B" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+  book: `<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5A1.5 1.5 0 014 18.5z" fill="white"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5A1.5 1.5 0 0020 18.5z" fill="white" opacity="0.7"/>`,
+};
+
+const CHARACTERS = [
+  { id:'captain', name:'阳光领队', tag:'把大家聚起来的人', icon:'sun', grad:'linear-gradient(135deg,#F2A65A,#E8927C)', vec:{EI:1,SN:-1,TF:-1,JP:1} },
+  { id:'poet', name:'星尘诗人', tag:'活在幻想边界的人', icon:'star', grad:'linear-gradient(135deg,#7C6FA6,#4A3F6B)', vec:{EI:-1,SN:1,TF:-1,JP:-1} },
+  { id:'weaver', name:'逻辑织造者', tag:'脑内自建体系的人', icon:'gear', grad:'linear-gradient(135deg,#5C6B8A,#33415C)', vec:{EI:-1,SN:1,TF:1,JP:1} },
+  { id:'chef', name:'热浪主厨', tag:'今朝有酒今朝欢的人', icon:'flame', grad:'linear-gradient(135deg,#F0865A,#D4574A)', vec:{EI:1,SN:-1,TF:-1,JP:-1} },
+  { id:'sprite', name:'苔径精灵', tag:'安静守护小世界的人', icon:'leaf', grad:'linear-gradient(135deg,#8FBF8A,#5A8F6C)', vec:{EI:-1,SN:-1,TF:-1,JP:-1} },
+  { id:'wave', name:'破浪船长', tag:'先冲了再说的人', icon:'anchor', grad:'linear-gradient(135deg,#4E9BB5,#2E6B85)', vec:{EI:1,SN:-1,TF:1,JP:-1} },
+  { id:'owl', name:'夜猫哲人', tag:'凌晨三点还在想为什么的人', icon:'owl', grad:'linear-gradient(135deg,#6E5A8C,#3E3358)', vec:{EI:-1,SN:1,TF:1,JP:-1} },
+  { id:'queen', name:'星光女王', tag:'走到哪都自带聚光灯的人', icon:'disco', grad:'linear-gradient(135deg,#E866A0,#C7538A)', vec:{EI:1,SN:1,TF:-1,JP:-1} },
+  { id:'detective', name:'密卷侦探', tag:'凡事都要查证到底的人', icon:'magnifier', grad:'linear-gradient(135deg,#7A7266,#4A4438)', vec:{EI:-1,SN:-1,TF:1,JP:1} },
+  { id:'healer', name:'暖光疗愈师', tag:'先照顾别人再说自己的人', icon:'heart', grad:'linear-gradient(135deg,#F0A0A8,#D46A79)', vec:{EI:1,SN:1,TF:-1,JP:1} },
+  { id:'commander', name:'钢羽统帅', tag:'把目标拆成计划表的人', icon:'shield', grad:'linear-gradient(135deg,#4A5A78,#28324A)', vec:{EI:1,SN:1,TF:1,JP:1} },
+  { id:'archivist', name:'静阁书使', tag:'把承诺记在心里的人', icon:'book', grad:'linear-gradient(135deg,#B08A5A,#7A5C36)', vec:{EI:-1,SN:-1,TF:-1,JP:1} },
+];
+
+/* ---------------- MBTI 类型数据 ---------------- */
+const TYPES = {
+  ISTJ:{title:'谨慎的守护者', desc:'你靠谱、务实，一旦承诺就会认真兑现到底。你不太需要外界的掌声，把事情做扎实本身就是你的满足感来源。', tip:'恋爱里你渴望的是稳定和被信任，不喜欢被逼着表达情绪，需要伴侣懂得你用行动而非言语示爱。'},
+  ISFJ:{title:'温柔的护航者', desc:'你细心、体贴，习惯把别人的需要放在自己前面，是朋友圈里最让人安心的存在。', tip:'你需要一个能主动看见你付出、而不是把你的好当作理所当然的人。'},
+  INFJ:{title:'洞察的理想主义者', desc:'你少见地兼具敏感和坚定，总能看到事情背后更深的意义，也愿意为理想默默努力。', tip:'你需要精神共鸣远多于表面的甜蜜，一段肤浅的关系会让你很快感到疲惫。'},
+  INTJ:{title:'长远的策略家', desc:'你独立、目标感极强，习惯先在脑内把整盘棋推演清楚，再动手执行。', tip:'比起甜言蜜语，你更想要一个能被你尊重智识、也敢反驳你的伴侣。'},
+  ISTP:{title:'冷静的实干家', desc:'你动手能力强，遇事不慌，喜欢用最直接有效的方式解决问题，情绪很少写在脸上。', tip:'你需要空间感强的关系，被过度追问「你在想什么」会让你想后退。'},
+  ISFP:{title:'细腻的艺术家', desc:'你审美敏锐、性格温和,更相信亲身体验而不是道理,喜欢按自己的节奏生活。', tip:'你抗拒被安排和被评判，需要一个欣赏你独特步调、给你自由的人。'},
+  INFP:{title:'理想的调停者', desc:'你内心世界丰富，价值观强烈，总在寻找真正契合灵魂的连接，而非表面的关系。', tip:'你需要被认真倾听、被允许敏感，肤浅的敷衍会让你迅速关上心门。'},
+  INTP:{title:'钻研的思想家', desc:'你好奇心旺盛，喜欢拆解一切问题到最底层逻辑，享受纯粹的思考本身。', tip:'你需要一个能陪你脑暴到深夜、又不会逼你处理琐碎社交礼节的人。'},
+  ESTP:{title:'大胆的行动派', desc:'你反应快、敢冒险，享受当下这一刻，是朋友聚会里最能带动气氛的人。', tip:'你需要一个不会限制你自由、又能在关键时刻稳住你的伴侣。'},
+  ESFP:{title:'热情的表演者', desc:'你开朗、真诚，天生自带感染力，喜欢把快乐分享给身边每一个人。', tip:'你需要被欣赏、被回应热情，冷淡的相处方式会让你觉得很挫败。'},
+  ENFP:{title:'灵动的探索家', desc:'你充满想象力和热情，总能在平凡日子里发现新鲜的可能性，讨厌一成不变。', tip:'你需要一个能接住你天马行空、又能在你三分钟热度时温柔托底的人。'},
+  ENTP:{title:'机敏的辩论家', desc:'你思维跳跃、擅长辩论，喜欢挑战常规，享受在唇枪舌剑中碰撞出新想法。', tip:'你需要一个能跟上你脑速、也不怕被你「抬杠」的旗鼓相当的对手型伴侣。'},
+  ESTJ:{title:'高效的执行官', desc:'你条理分明，做事雷厉风行，习惯把混乱的局面快速整理成清晰的计划。', tip:'你需要一个信任你安排、又能在生活里带给你一点松弛感的人。'},
+  ESFJ:{title:'热心的联络者', desc:'你重视人际和谐，乐于照顾身边人的感受，是朋友圈的粘合剂。', tip:'你需要被明确地肯定和感谢，含糊不清的关系会让你没有安全感。'},
+  ENFJ:{title:'鼓舞的引路人', desc:'你有感染力、善于激励他人，总能看到身边人身上尚未被发现的潜力。', tip:'你付出很多，也需要一个愿意反过来照顾你情绪的人，而不是一味索取。'},
+  ENTJ:{title:'果决的指挥官', desc:'你目标清晰、执行力强，天生的领导者气场，讨厌拖泥带水的效率低下。', tip:'你需要一个有自己主见、不会被你的强势压垮，又能与你并肩前进的人。'},
+};
+
+const MATCH = {
+  ISTJ:{primary:'ESFP', primaryReason:'ESFP 的热情和随性会拉着习惯计划一切的你走出舒适区，为你的生活注入色彩，而你的稳重恰好能接住对方的冲动。', secondary:'ESTP'},
+  ISFJ:{primary:'ESTP', primaryReason:'ESTP 的果断和冒险精神能带你体验新鲜世界，而你细致的照顾会成为对方冲锋后最安心的港湾。', secondary:'ESFP'},
+  INFJ:{primary:'ENTP', primaryReason:'ENTP 天马行空的想法能不断激活你深邃的思考，而你的洞察力恰好能帮对方把灵感落地成真正有意义的事。', secondary:'ENFP'},
+  INTJ:{primary:'ENFP', primaryReason:'ENFP 的热情和感性能软化你理性的外壳，而你清晰的规划力能帮对方把满天飞的想法真正实现。', secondary:'ENTP'},
+  ISTP:{primary:'ESFJ', primaryReason:'ESFJ 温暖细腻的照顾会填补你不善表达情感的部分，而你解决问题的冷静会让对方特别有安全感。', secondary:'ESTJ'},
+  ISFP:{primary:'ESTJ', primaryReason:'ESTJ 清晰的目标感能给你随性的生活一点方向，而你的柔软和审美会让对方紧绷的节奏慢下来。', secondary:'ENFJ'},
+  INFP:{primary:'ENFJ', primaryReason:'ENFJ 会读懂你敏感细腻的内心世界，主动为你搭建安全感，而你纯粹的理想主义会深深打动对方。', secondary:'ENTJ'},
+  INTP:{primary:'ENTJ', primaryReason:'ENTJ 的执行力能把你天马行空的理论变成现实，而你天马行空的思路能不断拓宽对方的战略视野。', secondary:'ESTJ'},
+  ESTP:{primary:'ISFJ', primaryReason:'ISFJ 稳定细致的陪伴会成为你冒险之后的落脚点，而你带来的刺激感会让对方的生活变得鲜活。', secondary:'ISTJ'},
+  ESFP:{primary:'ISTJ', primaryReason:'ISTJ 的可靠和踏实会成为你享受当下时最坚实的后盾，而你的热情能软化对方过于严肃的一面。', secondary:'ISFJ'},
+  ENFP:{primary:'INFJ', primaryReason:'INFJ 深刻的理解力能接住你所有的灵感和情绪起伏，而你的活力会把对方从过度思考中拉出来。', secondary:'INTJ'},
+  ENTP:{primary:'INFJ', primaryReason:'INFJ 安静而深刻的洞察能让你的辩论和创意找到真正的意义，而你会替对方打开更广阔的世界。', secondary:'INTJ'},
+  ESTJ:{primary:'ISFP', primaryReason:'ISFP 温柔的审美和随性会为你高效的生活增添色彩，而你的可靠会给对方一种难得的安全感。', secondary:'ISTP'},
+  ESFJ:{primary:'ISTP', primaryReason:'ISTP 冷静独立的性格能让你从「照顾所有人」的疲惫中喘口气，而你的热心也会慢慢焐热对方。', secondary:'ISFP'},
+  ENFJ:{primary:'INFP', primaryReason:'INFP 纯粹的理想和敏感会让你觉得被真正理解，而你无微不至的鼓励会帮对方把梦想付诸行动。', secondary:'ISFP'},
+  ENTJ:{primary:'INTP', primaryReason:'INTP 深邃自由的思考会给你的目标注入新的可能性，而你说做就做的执行力会帮对方把想法变成现实。', secondary:'INFP'},
+};
+
+/* ---------------- 渲染角色卡片 ---------------- */
+const grid = document.getElementById('grid');
+CHARACTERS.forEach(c=>{
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.dataset.id = c.id;
+  el.innerHTML = `
+    <div class="badge" style="background:${c.grad}"><svg viewBox="0 0 24 24">${ICONS[c.icon]}</svg></div>
+    <h3>${c.name}</h3>
+    <p>${c.tag}</p>
+  `;
+  el.addEventListener('click', ()=> toggleSelect(c.id, el));
+  grid.appendChild(el);
+});
+
+let selected = [];
+
+function toggleSelect(id, el){
+  const idx = selected.indexOf(id);
+  if(idx > -1){
+    selected.splice(idx,1);
+    el.classList.remove('selected');
+  } else {
+    if(selected.length >= 3) return;
+    selected.push(id);
+    el.classList.add('selected');
+  }
+  updateProgress();
+}
+
+function updateProgress(){
+  document.querySelectorAll('.dot').forEach((d,i)=>{
+    d.classList.toggle('filled', i < selected.length);
+  });
+  document.getElementById('progressLabel').textContent = `已选 ${selected.length} / 3`;
+  document.getElementById('analyzeBtn').disabled = selected.length !== 3;
+}
+
+document.getElementById('analyzeBtn').addEventListener('click', runAnalysis);
+
+function runAnalysis(){
+  document.getElementById('pickScreen').style.display = 'none';
+  document.getElementById('progress').style.display = 'none';
+  document.getElementById('loadScreen').style.display = 'block';
+
+  const msgs = ['正在解析人格密码…','正在校准四大维度…','正在寻找灵魂坐标…'];
+  let i = 0;
+  const loadText = document.getElementById('loadText');
+  const timer = setInterval(()=>{
+    i = (i+1) % msgs.length;
+    loadText.textContent = msgs[i];
+  }, 500);
+
+  setTimeout(()=>{
+    clearInterval(timer);
+    document.getElementById('loadScreen').style.display = 'none';
+    showResult();
+  }, 1600);
+}
+
+function showResult(){
+  const chars = selected.map(id => CHARACTERS.find(c=>c.id===id));
+  const dims = {EI:0,SN:0,TF:0,JP:0};
+  chars.forEach(c=>{
+    dims.EI += c.vec.EI; dims.SN += c.vec.SN; dims.TF += c.vec.TF; dims.JP += c.vec.JP;
+  });
+  const type = (dims.EI>0?'E':'I') + (dims.SN>0?'N':'S') + (dims.TF>0?'T':'F') + (dims.JP>0?'J':'P');
+  const info = TYPES[type];
+  const match = MATCH[type];
+
+  const pct = v => ((v + 3) / 6) * 100; // -3..3 -> 0..100
+
+  const chipsHtml = chars.map(c => `
+    <div class="picked-chip">
+      <span class="mini" style="background:${c.grad}"><svg viewBox="0 0 24 24">${ICONS[c.icon]}</svg></span>
+      ${c.name}
+    </div>
+  `).join('');
+
+  const resultScreen = document.getElementById('resultScreen');
+  resultScreen.innerHTML = `
+    <div class="result-hero">
+      <div class="type">${type}</div>
+      <div class="title">${info.title}</div>
+      <div class="desc">${info.desc}</div>
+    </div>
+
+    <div class="picked-row">${chipsHtml}</div>
+
+    <div class="compass">
+      <h4>人格罗盘 · 四维倾向</h4>
+      ${dimRow('外向 E', '内向 I', dims.EI, pct)}
+      ${dimRow('直觉 N', '感觉 S', dims.SN, pct)}
+      ${dimRow('思考 T', '情感 F', dims.TF, pct)}
+      ${dimRow('判断 J', '知觉 P', dims.JP, pct)}
+    </div>
+
+    <div class="soulmate">
+      <div class="sm-card">
+        <div class="tag">首选灵魂伴侣</div>
+        <div class="sm-type">${match.primary}</div>
+        <p>${match.primaryReason}</p>
+      </div>
+      <div class="sm-card">
+        <div class="tag">次选灵魂伴侣</div>
+        <div class="sm-type">${match.secondary}</div>
+        <p>与 ${match.primary} 类似，${match.secondary} 也能在关键特质上与你形成互补，是同样值得留意的类型。</p>
+      </div>
+    </div>
+
+    <div class="tip"><b>相处小贴士：</b>${info.tip}</div>
+
+    <div class="footer-actions">
+      <button class="btn ghost" id="restartBtn">重新选择</button>
+    </div>
+  `;
+  resultScreen.style.display = 'block';
+
+  // animate markers after paint
+  requestAnimationFrame(()=>{
+    document.querySelectorAll('.dim-marker').forEach(m=>{
+      m.style.left = m.dataset.target + '%';
+    });
+  });
+
+  document.getElementById('restartBtn').addEventListener('click', ()=>{
+    selected = [];
+    document.querySelectorAll('.card').forEach(el=>el.classList.remove('selected'));
+    updateProgress();
+    resultScreen.style.display = 'none';
+    document.getElementById('progress').style.display = 'flex';
+    document.getElementById('pickScreen').style.display = 'block';
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+}
+
+function dimRow(leftLabel, rightLabel, value, pct){
+  const target = pct(value);
+  return `
+    <div class="dim">
+      <div class="dim-labels"><span>${leftLabel}</span><span>${rightLabel}</span></div>
+      <div class="dim-track">
+        <div class="dim-marker" data-target="${target}" style="left:50%"></div>
+      </div>
+    </div>
+  `;
+}
+
+updateProgress();
+</script>
+</body>
+</html>
